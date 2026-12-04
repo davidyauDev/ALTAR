@@ -1,0 +1,203 @@
+---
+// Ficha de una experiencia de boda. Mismos datos en la portada y en Experiencias.
+import Foto from './Foto.astro';
+import { MOSTRAR_PRECIOS, soles, type Experiencia } from '../data/altar';
+
+interface Props {
+  experiencia: Experiencia;
+  /** Ficha completa (descripción, todos los entregables) o resumida. */
+  detallada?: boolean;
+}
+
+const { experiencia: e, detallada = false } = Astro.props;
+
+const datos = detallada
+  ? [
+      ['Cobertura', e.cobertura],
+      ['Película', e.pelicula],
+      ['Tráiler', e.trailer],
+      ['Fotos digitales editadas', String(e.fotos)],
+      ['Galería digital', e.galeria],
+      ['Reserva', `${e.reserva} %`],
+    ]
+  : [
+      ['Cobertura', e.cobertura],
+      ['Película y tráiler', `${e.pelicula} · ${e.trailer}`],
+      ['Fotos editadas', String(e.fotos)],
+    ];
+---
+
+<article class:list={['tarjeta', { 'tarjeta--detallada': detallada }]} id={detallada ? e.slug : undefined}>
+  <div class="tarjeta__foto">
+    <Foto foto={e.foto} sizes="(min-width: 60rem) 33vw, (min-width: 40rem) 50vw, 100vw" anchos={[480, 800, 1100]} />
+  </div>
+
+  <div class="tarjeta__cuerpo">
+    <span class="antetitulo">Video & fotografía</span>
+    <h3 class="tarjeta__nombre">{e.nombre}</h3>
+    <p class="tarjeta__lema">{e.lema}</p>
+    {detallada && <p class="tarjeta__desc">{e.descripcion}</p>}
+
+    <dl class="tarjeta__datos">
+      {
+        datos.map(([dt, dd]) => (
+          <div>
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    {
+      detallada && e.extras.length > 0 && (
+        <div class="tarjeta__extras">
+          <p class="tarjeta__extras-titulo">Incluye además</p>
+          <ul>
+            {e.extras.map((x) => (
+              <li>{x}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    <div class="tarjeta__pie">
+      {
+        MOSTRAR_PRECIOS && (
+          <p class="tarjeta__precio">
+            <span class="visualmente-oculto">Precio: </span>
+            {soles(e.precio)}
+          </p>
+        )
+      }
+      {
+        detallada ? (
+          <a class="boton" href={`/contacto/?experiencia=${e.slug}`}>
+            Consultar con {e.nombre}
+          </a>
+        ) : (
+          <a class="enlace" href={`/experiencias/#${e.slug}`}>
+            Ver detalle<span class="visualmente-oculto"> de {e.nombre}</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .tarjeta {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--marfil);
+    border: 1px solid var(--linea);
+  }
+
+  .tarjeta__foto {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--superficie);
+  }
+
+  .tarjeta:not(.tarjeta--detallada) .tarjeta__foto {
+    aspect-ratio: 3 / 4;
+  }
+
+  .tarjeta__cuerpo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .tarjeta__cuerpo .antetitulo {
+    margin-bottom: 0;
+  }
+
+  .tarjeta__nombre {
+    font-weight: 700;
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+  }
+
+  .tarjeta__lema {
+    font-style: italic;
+    color: var(--texto-suave);
+  }
+
+  .tarjeta__desc {
+    font-size: 0.98rem;
+    color: var(--texto-suave);
+  }
+
+  .tarjeta__datos {
+    margin: 0.4rem 0 0;
+    display: grid;
+  }
+
+  .tarjeta__datos div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--linea);
+    font-size: 0.95rem;
+  }
+
+  .tarjeta__datos div:first-child {
+    border-top: 1px solid var(--linea);
+  }
+
+  .tarjeta__datos dt {
+    color: var(--texto-suave);
+  }
+
+  .tarjeta__datos dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+    color: var(--carbon);
+  }
+
+  .tarjeta__extras-titulo {
+    margin-bottom: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .tarjeta__extras ul {
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  .tarjeta__extras li::before {
+    content: '— ';
+    color: var(--marron);
+  }
+
+  .tarjeta__pie {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+
+  .tarjeta__precio {
+    font-family: var(--display);
+    font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem);
+    letter-spacing: 0.04em;
+    color: var(--negro);
+  }
+
+  .tarjeta--detallada .boton {
+    width: 100%;
+  }
+</style>

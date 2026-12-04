@@ -1,0 +1,394 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import TarjetaExperiencia from '../components/TarjetaExperiencia.astro';
+import { MOSTRAR_PRECIOS, etapas, experiencias, marca, proceso, sesiones, soles } from '../data/altar';
+import { fotos } from '../data/fotos';
+
+const [citaPrimerPaso] = marca.primerPaso.filter((p) => p.startsWith('No se trata'));
+const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
+---
+
+<Base
+  titulo={`${marca.nombre} · ${marca.servicio}`}
+  tituloCompleto
+  descripcion={marca.descripcion}
+  actual="inicio"
+>
+  <!-- Portada editorial: texto sobre marfil, foto real a la derecha -->
+  <section class="portada" aria-labelledby="titulo-portada">
+    <div class="portada__texto">
+      <span class="antetitulo">{marca.posicionamiento}</span>
+      <h1 id="titulo-portada">{marca.servicio}</h1>
+      <hr class="filete" />
+      <p class="portada__intro">{marca.descripcion}</p>
+      <div class="acciones">
+        <a class="boton" href="/contacto/">Consultar fecha</a>
+        <a class="boton boton--linea" href="/portafolio/">Ver portafolio</a>
+      </div>
+    </div>
+    <div class="portada__foto">
+      <Foto foto={fotos.noviaVentanal} prioridad sizes="(min-width: 60rem) 52vw, 100vw" />
+    </div>
+  </section>
+
+  <!-- Quiénes somos -->
+  <section class="seccion" aria-labelledby="titulo-nosotros">
+    <div class="contenedor dos-columnas">
+      <div class="dos-columnas__texto">
+        <span class="antetitulo">Quiénes somos</span>
+        <h2 id="titulo-nosotros">{marca.fundadores}</h2>
+        <div class="prosa">
+          {marca.nosotros.map((p, i) => <p class:list={{ destacado: i === 0 }}>{p}</p>)}
+        </div>
+      </div>
+      <div class="dos-columnas__foto marco-vertical foto-nosotros">
+        <Foto foto={fotos.parejaIntimidad} sizes="(min-width: 60rem) 40vw, 100vw" />
+      </div>
+    </div>
+  </section>
+
+  <!-- El primer paso -->
+  <section class="seccion seccion--oscura" aria-labelledby="titulo-primer-paso">
+    <div class="contenedor dos-columnas dos-columnas--invertida">
+      <div class="dos-columnas__foto marco-vertical foto-beso">
+        <Foto foto={fotos.besoJardin} sizes="(min-width: 60rem) 40vw, 100vw" />
+      </div>
+      <div class="dos-columnas__texto">
+        <span class="antetitulo">El primer paso</span>
+        <h2 id="titulo-primer-paso">Memorias vivas, elegantes y sinceras</h2>
+        <div class="prosa">
+          {parrafosPrimerPaso.map((p) => <p>{p}</p>)}
+        </div>
+        {citaPrimerPaso && <blockquote class="cita">{citaPrimerPaso}</blockquote>}
+      </div>
+    </div>
+  </section>
+
+  <!-- Banda cinematográfica -->
+  <div class="banda">
+    <Foto foto={fotos.noviaVeloCampo} sizes="100vw" anchos={[800, 1200, 1600, 2000]} />
+  </div>
+
+  <!-- Forma de trabajo: por etapas -->
+  <section class="seccion" aria-labelledby="titulo-forma">
+    <div class="contenedor forma">
+      <div>
+        <span class="antetitulo">Nuestra forma de trabajo</span>
+        <h2 id="titulo-forma">{marca.formaDeTrabajo.titulo}</h2>
+        <div class="prosa forma__prosa">
+          {marca.formaDeTrabajo.parrafos.map((p) => <p>{p}</p>)}
+        </div>
+        <a class="enlace" href="/experiencias/">Ver etapas y experiencias</a>
+      </div>
+      <ol class="etapas-breves" aria-label="Las diez etapas de la boda">
+        {
+          etapas.map((e, i) => (
+            <li>
+              <span class="etapas-breves__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              {e.nombre}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Experiencias -->
+  <section class="seccion seccion--suave" aria-labelledby="titulo-experiencias">
+    <div class="contenedor">
+      <div class="cabecera-seccion centrado">
+        <span class="antetitulo">Experiencias ALTAR</span>
+        <h2 id="titulo-experiencias">Ustedes deciden cuánto contamos</h2>
+        <p>Tres coberturas de video y fotografía. Entre más etapas, más de su historia queda contada.</p>
+      </div>
+      <div class="rejilla-tres">
+        {experiencias.map((e) => <TarjetaExperiencia experiencia={e} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Antes del sí -->
+  <section class="seccion" aria-labelledby="titulo-antes">
+    <div class="contenedor dos-columnas">
+      <div class="dos-columnas__texto">
+        <span class="antetitulo">Antes del sí</span>
+        <h2 id="titulo-antes">La historia empieza antes de la boda</h2>
+        <div class="prosa">
+          <p>Sesiones para la pedida, la preboda y el anuncio de su fecha, en la ciudad o en un destino especial para ustedes.</p>
+        </div>
+        <ul class="lista-filete lista-precios">
+          {
+            sesiones.map((s) => (
+              <li>
+                <span>{s.nombre}</span>
+                <span class="lista-precios__precio">
+                  {MOSTRAR_PRECIOS ? (s.precio === null ? 'A cotizar' : soles(s.precio)) : s.formato}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="enlace" href="/antes-del-si/">Ver sesiones</a>
+      </div>
+      <div class="dos-columnas__foto marco-vertical">
+        <Foto foto={fotos.montanaPareja} sizes="(min-width: 60rem) 40vw, 100vw" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="seccion seccion--oscura cierre" aria-labelledby="titulo-cierre">
+    <div class="contenedor cabecera-seccion centrado">
+      <span class="antetitulo">{proceso[0].titulo}</span>
+      <h2 id="titulo-cierre">Cuéntennos de su boda</h2>
+      <p>{proceso[0].texto} Consulten su fecha y les respondemos con la disponibilidad.</p>
+      <div class="acciones">
+        <a class="boton" href="/contacto/">Consultar fecha</a>
+        <a class="boton boton--linea" href="/proceso/">Cómo trabajamos</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Portada ---------------------------------------------------------------- */
+
+  .portada {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: min(calc(100svh - var(--cabecera)), 58rem);
+    background: var(--marfil);
+  }
+
+  .portada__texto {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.6rem;
+    padding-block: clamp(3rem, 7vw, 6rem);
+    padding-inline: max(var(--margen), calc((100vw - var(--ancho)) / 2)) clamp(2rem, 5vw, 5rem);
+  }
+
+  .portada__texto .antetitulo {
+    margin-bottom: 0;
+  }
+
+  .portada h1 {
+    max-width: 11ch;
+  }
+
+  .portada__intro {
+    max-width: 40ch;
+    font-size: 1.12rem;
+    color: var(--texto-suave);
+  }
+
+  .portada__foto {
+    position: relative;
+    overflow: hidden;
+    background: var(--negro);
+  }
+
+  .portada__foto :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .portada__foto :global(img) {
+    object-position: 50% 40%;
+  }
+
+  @media (max-width: 59.99rem) {
+    .portada {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .portada__foto {
+      order: -1;
+      aspect-ratio: 4 / 5;
+      max-height: 66svh;
+      width: 100%;
+    }
+
+    .portada__texto {
+      padding: 2.5rem var(--margen) 3.5rem;
+    }
+  }
+
+  /* Dos columnas ------------------------------------------------------------ */
+
+  .dos-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    align-items: center;
+  }
+
+  .dos-columnas--invertida {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+
+  .dos-columnas__texto {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+
+  .dos-columnas__texto .antetitulo {
+    margin-bottom: -0.5rem;
+  }
+
+  .marco-vertical {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--superficie);
+  }
+
+  .seccion--oscura .marco-vertical {
+    background: var(--carbon);
+  }
+
+  /* Las caras están en el tercio superior: el recorte no corta las cabezas */
+  .foto-nosotros :global(img) {
+    object-position: 50% 25%;
+  }
+
+  /* La pareja ocupa la mitad inferior de la foto: el recorte guarda caras, ramo y pies */
+  .foto-beso :global(img) {
+    object-position: 50% 78%;
+  }
+
+  @media (max-width: 59.99rem) {
+    .dos-columnas,
+    .dos-columnas--invertida {
+      grid-template-columns: 1fr;
+    }
+
+    .dos-columnas__foto {
+      max-width: 34rem;
+    }
+  }
+
+  .cita {
+    margin: 0.5rem 0 0;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--acento);
+    font-family: var(--display);
+    font-size: clamp(1.3rem, 1.05rem + 1vw, 1.8rem);
+    line-height: 1.35;
+    letter-spacing: 0.03em;
+    color: var(--marfil);
+    max-width: 28ch;
+  }
+
+  /* Banda ------------------------------------------------------------------- */
+
+  .banda {
+    height: clamp(22rem, 62vw, 46rem);
+    overflow: hidden;
+    background: var(--negro);
+  }
+
+  .banda :global(img) {
+    object-position: 50% 62%;
+  }
+
+  /* Forma de trabajo -------------------------------------------------------- */
+
+  .forma {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    align-items: start;
+  }
+
+  .forma > div {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+
+  .forma .antetitulo {
+    margin-bottom: -0.5rem;
+  }
+
+  .etapas-breves {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+
+  .etapas-breves li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--linea);
+    font-family: var(--display);
+    font-size: 1.02rem;
+    letter-spacing: 0.04em;
+    color: var(--negro);
+  }
+
+  .etapas-breves__num {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--marron);
+  }
+
+  @media (max-width: 59.99rem) {
+    .forma {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .etapas-breves {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Experiencias ------------------------------------------------------------ */
+
+  .rejilla-tres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  /* Antes del sí ------------------------------------------------------------ */
+
+  .lista-precios {
+    width: 100%;
+    max-width: 30rem;
+  }
+
+  .lista-precios li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .lista-precios__precio {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Cierre ------------------------------------------------------------------ */
+
+  .cierre .cabecera-seccion {
+    margin-bottom: 0;
+  }
+
+  .cierre .acciones {
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+</style>

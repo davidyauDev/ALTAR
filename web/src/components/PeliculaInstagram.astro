@@ -1,0 +1,112 @@
+---
+// Video publicado en Instagram, presentado con el estilo de la web.
+// La tarjeta es un enlace: el video se abre en Instagram, en otra pestaña.
+// No se carga nada de Instagram dentro de la página.
+import type { Pelicula } from '../data/altar';
+
+interface Props {
+  pelicula: Pelicula;
+}
+
+const { pelicula: p } = Astro.props;
+---
+
+<a
+  class="pelicula"
+  href={p.url}
+  target="_blank"
+  rel="noopener"
+  aria-label={`Ver el ${p.tipo} de ${p.pareja}, en ${p.lugar}. Se abre en Instagram, en una pestaña nueva.`}
+>
+  <span class="pelicula__tipo">{p.tipo}</span>
+  <span class="pelicula__pareja">{p.pareja}</span>
+  <span class="pelicula__lugar">{p.lugar}</span>
+  <span class="pelicula__play" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
+  </span>
+  <span class="pelicula__aviso" aria-hidden="true">Ver en Instagram ↗</span>
+</a>
+
+<style>
+  /* Portada tipográfica en formato vertical, como un reel */
+  .pelicula {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+    aspect-ratio: 4 / 5;
+    padding: 2rem;
+    border: 1px solid var(--linea);
+    background:
+      radial-gradient(120% 80% at 50% 35%, rgb(117 96 75 / 0.35), transparent 70%),
+      var(--carbon);
+    color: var(--beige);
+    text-align: center;
+    text-decoration: none;
+    transition: border-color 0.3s ease;
+  }
+
+  .pelicula:hover {
+    border-color: var(--beige);
+  }
+
+  .pelicula__tipo {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--beige);
+  }
+
+  .pelicula__pareja {
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem);
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    color: var(--marfil);
+  }
+
+  .pelicula__lugar {
+    font-style: italic;
+    color: var(--texto-suave);
+  }
+
+  .pelicula__play {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-top: 1.25rem;
+    padding-left: 0.2rem;
+    border: 1px solid var(--beige);
+    border-radius: 50%;
+    color: var(--marfil);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .pelicula:hover .pelicula__play {
+    background: var(--beige);
+    color: var(--negro);
+  }
+
+  .pelicula__aviso {
+    position: absolute;
+    bottom: 1.25rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+    transition: color 0.3s ease;
+  }
+
+  .pelicula:hover .pelicula__aviso {
+    color: var(--beige);
+  }
+</style>

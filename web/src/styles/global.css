@@ -1,0 +1,509 @@
+/* ==========================================================================
+   ALTAR · identidad visual
+   Paleta medida sobre la referencia de marca («Tu paleta estética»).
+   Tipografías tomadas del brochure 2027: Cinzel (títulos) y PT Sans (texto).
+   ========================================================================== */
+
+:root {
+  /* Paleta */
+  --marfil: #f3f2ed;
+  --beige: #d6c9b6;
+  --marron: #75604b;
+  --carbon: #37322c;
+  --negro: #171813;
+
+  /* Roles */
+  --fondo: var(--marfil);
+  --texto: var(--carbon);
+  --texto-suave: #5a534b; /* 7.1:1 sobre marfil */
+  --acento: var(--marron); /* 5.3:1 sobre marfil */
+  --linea: rgb(55 50 44 / 0.16);
+  --superficie: #ebe8e0; /* marfil un punto más hondo, para tarjetas */
+
+  /* Tipografía */
+  --display: 'Cinzel', 'Trajan Pro', 'Times New Roman', serif;
+  --sans: 'PT Sans', 'Segoe UI', system-ui, sans-serif;
+
+  /* Medidas */
+  --ancho: 1240px;
+  --margen: clamp(1.25rem, 4vw, 3rem);
+  --seccion: clamp(4.5rem, 10vw, 8.5rem);
+  --cabecera: 4.5rem;
+
+  color-scheme: light;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--cabecera) + 1rem);
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+  /* Red de seguridad: una palabra larga en Cinzel nunca desborda en pantallas de 320 px. */
+  overflow-wrap: break-word;
+  color: var(--negro);
+}
+
+h1 {
+  font-size: clamp(1.95rem, 1.35rem + 3.8vw, 4.6rem);
+}
+
+h2 {
+  font-size: clamp(1.8rem, 1.2rem + 2.3vw, 3.1rem);
+}
+
+h3 {
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.6rem);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--beige);
+  color: var(--negro);
+}
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.saltar {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--negro);
+  color: var(--marfil);
+  font-weight: 700;
+}
+
+.saltar:focus {
+  top: 1rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Estructura                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.contenedor {
+  width: min(100% - 2 * var(--margen), var(--ancho));
+  margin-inline: auto;
+}
+
+.seccion {
+  padding-block: var(--seccion);
+}
+
+.seccion--suave {
+  background: var(--superficie);
+}
+
+.seccion--oscura {
+  --texto: var(--beige);
+  --texto-suave: #c4b8a6; /* 9:1 sobre negro */
+  --acento: var(--beige);
+  --linea: rgb(214 201 182 / 0.22);
+  background: var(--negro);
+  color: var(--texto);
+}
+
+.seccion--oscura :is(h1, h2, h3, h4) {
+  color: var(--marfil);
+}
+
+.seccion--oscura :focus-visible {
+  outline-color: var(--beige);
+}
+
+/* Antetítulo: etiqueta corta sobre los títulos */
+.antetitulo {
+  display: block;
+  margin-bottom: 1.1rem;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+/* Bloque de texto corrido: la medida va sobre el propio párrafo */
+.prosa {
+  display: grid;
+  gap: 1.15em;
+}
+
+.prosa p {
+  max-width: 62ch;
+  color: var(--texto-suave);
+}
+
+.prosa p.destacado {
+  font-size: 1.2rem;
+  color: var(--texto);
+}
+
+.cabecera-seccion {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.cabecera-seccion p {
+  max-width: 58ch;
+  color: var(--texto-suave);
+}
+
+.centrado {
+  text-align: center;
+  justify-items: center;
+}
+
+/* Filete decorativo bajo los títulos de Cinzel */
+.filete {
+  width: 3.5rem;
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--acento);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Botones                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.85rem 1.7rem;
+  border: 1px solid var(--marron);
+  background: var(--marron);
+  color: var(--marfil);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.boton:hover {
+  background: var(--carbon);
+  border-color: var(--carbon);
+}
+
+.boton--linea {
+  background: transparent;
+  border-color: var(--carbon);
+  color: var(--carbon);
+}
+
+.boton--linea:hover {
+  background: var(--carbon);
+  color: var(--marfil);
+}
+
+.seccion--oscura .boton {
+  background: var(--beige);
+  border-color: var(--beige);
+  color: var(--negro);
+}
+
+.seccion--oscura .boton:hover {
+  background: var(--marfil);
+  border-color: var(--marfil);
+}
+
+.seccion--oscura .boton--linea {
+  background: transparent;
+  border-color: var(--beige);
+  color: var(--beige);
+}
+
+.seccion--oscura .boton--linea:hover {
+  background: var(--beige);
+  color: var(--negro);
+}
+
+.boton[disabled],
+.boton[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+/* Enlace de texto con flecha */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--texto);
+  border-bottom: 1px solid currentColor;
+  padding-block: 0.35rem;
+}
+
+.enlace::after {
+  content: '→';
+  font-weight: 400;
+  transition: transform 0.25s ease;
+}
+
+.enlace:hover::after {
+  transform: translateX(0.25rem);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fotos y galerías                                                           */
+/* -------------------------------------------------------------------------- */
+
+/* El <picture> ocupa todo su marco; en marcos de alto fijo la foto se recorta
+   con object-fit, y en galerías (alto automático) conserva su proporción. */
+.foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galeria {
+  columns: 3 17rem;
+  column-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.galeria figure {
+  margin: 0 0 clamp(0.75rem, 1.5vw, 1.25rem);
+  break-inside: avoid;
+  background: var(--superficie);
+}
+
+.fotogramas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.fotogramas figure {
+  margin: 0;
+  background: var(--negro);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Listas con filete                                                          */
+/* -------------------------------------------------------------------------- */
+
+.lista-filete {
+  list-style: none;
+  display: grid;
+}
+
+.lista-filete li {
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.lista-filete li:first-child {
+  border-top: 1px solid var(--linea);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Transición entre páginas (View Transitions nativas, sin JavaScript)        */
+/* La página nueva aparece con un fundido; la cabecera se queda quieta.       */
+/* Los navegadores sin soporte cambian de página como siempre.                */
+/* -------------------------------------------------------------------------- */
+
+@view-transition {
+  navigation: auto;
+}
+
+.cabecera {
+  view-transition-name: cabecera;
+}
+
+::view-transition-old(root) {
+  animation: 0.3s ease both salida-pagina;
+}
+
+::view-transition-new(root) {
+  animation: 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both entrada-pagina;
+}
+
+/* La cabecera no se anima: es la misma en todas las páginas */
+::view-transition-group(cabecera) {
+  animation: none;
+}
+
+@keyframes salida-pagina {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes entrada-pagina {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Cursor de la marca                                                         */
+/* Punto marrón con halo marfil: visible sobre marfil, negro y fotografías.   */
+/* Sobre enlaces y botones, un anillo. Solo con ratón; en pantallas táctiles  */
+/* no aplica. Si el navegador no carga el SVG, usa el cursor del sistema.     */
+/* -------------------------------------------------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%2375604B' stroke='%23F3F2ED' stroke-width='1.5'/%3E%3C/svg%3E")
+        16 16,
+      auto;
+  }
+
+  a,
+  button,
+  summary,
+  label,
+  select,
+  [role='button'],
+  html .boton {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23F3F2ED' stroke-width='3.5'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%2375604B' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%2375604B'/%3E%3C/svg%3E")
+        16 16,
+      pointer;
+  }
+
+  input,
+  textarea {
+    cursor: text;
+  }
+
+  input[type='date'] {
+    cursor: auto;
+  }
+
+  html .boton[disabled],
+  html .boton[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Pantallas táctiles y movimiento reducido                                   */
+/* -------------------------------------------------------------------------- */
+
+@media (pointer: coarse) {
+  .enlace {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

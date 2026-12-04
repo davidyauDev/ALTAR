@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Página no encontrada" descripcion="La página que buscan no existe.">
+  <section class="seccion">
+    <div class="contenedor cabecera-seccion centrado no-encontrada">
+      <span class="antetitulo">Error 404</span>
+      <h1>Esta página no existe</h1>
+      <p>Puede que el enlace haya cambiado. Les dejamos el camino de vuelta.</p>
+      <div class="acciones">
+        <a class="boton" href="/">Ir al inicio</a>
+        <a class="boton boton--linea" href="/portafolio/">Ver portafolio</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .no-encontrada {
+    min-height: 50svh;
+    align-content: center;
+    margin-bottom: 0;
+  }
+
+  .acciones {
+    justify-content: center;
+  }
+</style>

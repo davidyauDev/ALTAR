@@ -1,0 +1,15 @@
+# Dependencias (se reinstalan con npm install)
+web/node_modules/
+
+# Salidas generadas al compilar (se regeneran con npm run build)
+web/dist/
+web/.astro/
+web/.cloudflare/
+
+# Configuración local de Claude Code
+.claude/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+*.log

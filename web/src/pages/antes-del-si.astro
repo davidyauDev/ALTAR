@@ -1,0 +1,332 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import { MOSTRAR_PRECIOS, otrosServicios, sesiones, soles } from '../data/altar';
+import { fotos } from '../data/fotos';
+---
+
+<Base
+  titulo="Antes del sí"
+  descripcion="Engagement, preboda, Save the Date y sesiones de destino: video y fotografía antes de la boda."
+  actual="antes-del-si"
+>
+  <section class="apertura" aria-labelledby="titulo-pagina">
+    <div class="apertura__foto">
+      <Foto foto={fotos.montanaPareja} prioridad sizes="(min-width: 60rem) 45vw, 100vw" />
+    </div>
+    <div class="apertura__texto">
+      <span class="antetitulo">Antes del sí</span>
+      <h1 id="titulo-pagina">La historia empieza antes de la boda</h1>
+      <p>
+        La pedida, la preboda y el anuncio de su fecha merecen su propio recuerdo. Sesiones de dos horas, en la ciudad o en un
+        destino especial para ustedes.
+      </p>
+      <nav aria-label="Sesiones">
+        <ul class="indice">
+          {sesiones.map((s) => <li><a href={`#${s.slug}`}>{s.nombre}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  {
+    sesiones.map((s, i) => (
+      <section
+        id={s.slug}
+        class:list={['seccion', 'sesion', { 'seccion--suave': i % 2 === 1, 'sesion--cine': s.slug === 'save-the-date' }]}
+        aria-labelledby={`titulo-${s.slug}`}
+      >
+        <div class="contenedor sesion__rejilla">
+          <div class="sesion__texto">
+            <span class="antetitulo">{s.formato}</span>
+            <h2 id={`titulo-${s.slug}`}>{s.nombre}</h2>
+            <p class="sesion__desc">{s.descripcion}</p>
+            <ul class="lista-filete sesion__incluye" aria-label={`Incluye ${s.nombre}`}>
+              {s.incluye.map((x) => (
+                <li>{x}</li>
+              ))}
+            </ul>
+            <div class="sesion__pie">
+              {MOSTRAR_PRECIOS && (
+                <p class="sesion__precio">
+                  {s.precio === null ? (
+                    <span class="sesion__cotizar">Cotización según el proyecto</span>
+                  ) : (
+                    <>
+                      <span class="visualmente-oculto">Precio: </span>
+                      {soles(s.precio)}
+                    </>
+                  )}
+                </p>
+              )}
+              <a class="boton" href={`/contacto/?experiencia=${s.slug}`}>
+                {s.precio === null || !MOSTRAR_PRECIOS ? 'Solicitar cotización' : `Consultar ${s.nombre}`}
+              </a>
+            </div>
+          </div>
+
+          <div class:list={['sesion__fotos', { 'sesion__fotos--cine': s.slug === 'save-the-date' }]}>
+            {s.fotos.map((f, j) => (
+              <figure class:list={['sesion__foto', { 'sesion__foto--principal': j === 0 }]}>
+                <Foto
+                  foto={f}
+                  sizes={j === 0 ? '(min-width: 60rem) 34vw, 100vw' : '(min-width: 60rem) 17vw, 50vw'}
+                  anchos={[480, 800, 1200]}
+                />
+              </figure>
+            ))}
+            {s.slug === 'save-the-date' && (
+              <p class="sesion__nota">
+                Fotogramas de video en formato panorámico.{' '}
+                <a href="/portafolio/#cine">Ver Save the Date en video</a>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="seccion seccion--oscura" aria-labelledby="titulo-otros">
+    <div class="contenedor otros">
+      <div>
+        <span class="antetitulo">También realizamos</span>
+        <h2 id="titulo-otros">Otras historias</h2>
+      </div>
+      <div class="otros__lista">
+        <ul class="lista-filete">
+          {otrosServicios.map((s) => <li>{s}</li>)}
+        </ul>
+        <a class="boton" href="/contacto/?experiencia=otro">Consultar</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Apertura ---------------------------------------------------------------- */
+
+  .apertura {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    min-height: min(calc(100svh - var(--cabecera)), 54rem);
+  }
+
+  .apertura__foto {
+    position: relative;
+    overflow: hidden;
+    background: var(--negro);
+  }
+
+  .apertura__foto :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* La pareja está en el tercio inferior de la foto */
+  .apertura__foto :global(img) {
+    object-position: 50% 82%;
+  }
+
+  .apertura__texto {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.5rem;
+    padding-block: clamp(3rem, 7vw, 6rem);
+    padding-inline: clamp(2rem, 5vw, 5rem) max(var(--margen), calc((100vw - var(--ancho)) / 2));
+  }
+
+  .apertura__texto .antetitulo {
+    margin-bottom: -0.5rem;
+  }
+
+  .apertura__texto p {
+    max-width: 42ch;
+    font-size: 1.1rem;
+    color: var(--texto-suave);
+  }
+
+  .indice {
+    list-style: none;
+    display: grid;
+    gap: 0;
+    margin-top: 0.5rem;
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  .indice li {
+    border-top: 1px solid var(--linea);
+  }
+
+  .indice li:last-child {
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .indice a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 3rem;
+    font-family: var(--display);
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--negro);
+  }
+
+  .indice a::after {
+    content: '↓';
+    font-family: var(--sans);
+    color: var(--marron);
+  }
+
+  .indice a:hover {
+    color: var(--marron);
+  }
+
+  @media (max-width: 59.99rem) {
+    .apertura {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .apertura__foto {
+      aspect-ratio: 4 / 5;
+      max-height: 62svh;
+    }
+
+    .apertura__texto {
+      padding: 2.5rem var(--margen) 3.5rem;
+    }
+  }
+
+  /* Sesiones ---------------------------------------------------------------- */
+
+  .sesion__rejilla {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  .sesion:nth-of-type(odd) .sesion__texto {
+    order: 2;
+  }
+
+  .sesion__texto {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .sesion__texto .antetitulo {
+    margin-bottom: -0.25rem;
+  }
+
+  .sesion__desc {
+    max-width: 46ch;
+    color: var(--texto-suave);
+  }
+
+  .sesion__incluye {
+    width: 100%;
+    max-width: 30rem;
+    font-size: 0.97rem;
+  }
+
+  .sesion__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 2rem;
+    margin-top: 0.5rem;
+  }
+
+  .sesion__precio {
+    font-family: var(--display);
+    font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem);
+    letter-spacing: 0.04em;
+    color: var(--negro);
+  }
+
+  .sesion__cotizar {
+    display: block;
+    font-size: 1.1rem;
+  }
+
+  .sesion__fotos {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: clamp(0.6rem, 1.2vw, 1rem);
+    aspect-ratio: 6 / 5;
+  }
+
+  .sesion__foto {
+    margin: 0;
+    overflow: hidden;
+    background: var(--superficie);
+  }
+
+  .sesion__foto--principal {
+    grid-row: span 2;
+  }
+
+  /* Fotogramas panorámicos del Save the Date: apilados, sin recortar */
+  .sesion__fotos--cine {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    aspect-ratio: auto;
+  }
+
+  .sesion__fotos--cine .sesion__foto {
+    grid-row: auto;
+    background: var(--negro);
+  }
+
+  .sesion__fotos--cine .sesion__foto :global(img) {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .sesion__nota {
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--texto-suave);
+  }
+
+  @media (max-width: 59.99rem) {
+    .sesion__rejilla {
+      grid-template-columns: 1fr;
+    }
+
+    .sesion:nth-of-type(odd) .sesion__texto {
+      order: 0;
+    }
+
+    .sesion__fotos:not(.sesion__fotos--cine) {
+      aspect-ratio: 5 / 4;
+    }
+  }
+
+  /* Otros servicios --------------------------------------------------------- */
+
+  .otros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: end;
+  }
+
+  .otros__lista {
+    display: grid;
+    gap: 2rem;
+    justify-items: start;
+  }
+
+  .otros__lista ul {
+    width: 100%;
+  }
+</style>

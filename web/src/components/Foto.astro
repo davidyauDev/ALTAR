@@ -1,0 +1,34 @@
+---
+// Foto responsive: WebP con JPEG de respaldo, solo en anchos que no superen el original.
+import { Picture } from 'astro:assets';
+import type { Foto } from '../data/fotos';
+
+interface Props {
+  foto: Foto;
+  sizes: string;
+  /** La primera foto visible de la página: carga inmediata y prioritaria. */
+  prioridad?: boolean;
+  class?: string;
+  anchos?: number[];
+}
+
+const { foto, sizes, prioridad = false, class: clase, anchos = [480, 800, 1200, 1600] } = Astro.props;
+// Nunca se amplía: los anchos mayores que el original se cambian por el original.
+const widths = anchos.filter((w) => w < foto.src.width);
+if (foto.src.width < Math.max(...anchos)) widths.push(foto.src.width);
+---
+
+<Picture
+  src={foto.src}
+  alt={foto.alt}
+  widths={widths}
+  width={Math.max(...widths)}
+  sizes={sizes}
+  formats={['webp']}
+  fallbackFormat="jpg"
+  quality={78}
+  loading={prioridad ? 'eager' : 'lazy'}
+  decoding={prioridad ? 'sync' : 'async'}
+  fetchpriority={prioridad ? 'high' : 'auto'}
+  pictureAttributes={{ class: ['foto', clase].filter(Boolean).join(' ') }}
+/>

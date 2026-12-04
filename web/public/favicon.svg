@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="10" fill="#171813"/>
+  <!-- La T con barra superior del logotipo ALTAR -->
+  <rect x="21" y="13" width="22" height="3" fill="#d6c9b6"/>
+  <rect x="17" y="21" width="30" height="4" fill="#f3f2ed"/>
+  <rect x="30" y="21" width="4" height="30" fill="#f3f2ed"/>
+  <rect x="25" y="49" width="14" height="3" fill="#f3f2ed"/>
+</svg>

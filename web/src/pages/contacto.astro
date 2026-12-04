@@ -1,0 +1,330 @@
+---
+import Base from '../layouts/Base.astro';
+import Pendiente from '../components/Pendiente.astro';
+import { condiciones, contacto, opcionesConsulta, urlInstagram } from '../data/altar';
+
+// Primer canal disponible: WhatsApp, correo o, en su defecto, mensaje de Instagram.
+const canal = contacto.whatsapp
+  ? 'whatsapp'
+  : contacto.correo
+    ? 'correo'
+    : contacto.instagram
+      ? 'instagram'
+      : null;
+const textoBoton = {
+  whatsapp: 'Enviar por WhatsApp',
+  correo: 'Enviar por correo',
+  instagram: 'Copiar mensaje y abrir Instagram',
+};
+const movilidad = condiciones.find((c) => c.titulo === 'Movilidad');
+---
+
+<Base
+  titulo="Consultar fecha"
+  descripcion="Consulten la disponibilidad de ALTAR para la fecha de su boda o sesión."
+  actual="contacto"
+>
+  <section class="seccion" aria-labelledby="titulo-pagina">
+    <div class="contenedor contacto">
+      <div class="contacto__intro">
+        <span class="antetitulo">Conversemos</span>
+        <h1 id="titulo-pagina">Consultar fecha</h1>
+        <p>
+          Un primer encuentro para escuchar sus ideas y sueños, y resolver sus dudas. Cuéntennos la fecha, el lugar y la
+          experiencia que les interesa.
+        </p>
+        {
+          urlInstagram && (
+            <p>
+              También pueden escribirnos directamente en Instagram:{' '}
+              <a href={urlInstagram} target="_blank" rel="noopener">
+                @{contacto.instagram}
+              </a>
+              .
+            </p>
+          )
+        }
+        {
+          movilidad && (
+            <p class="contacto__nota">
+              <strong>Movilidad.</strong> {movilidad.texto}
+            </p>
+          )
+        }
+      </div>
+
+      <form
+        class="formulario"
+        data-consulta
+        data-canal={canal ?? ''}
+        data-whatsapp={contacto.whatsapp ?? ''}
+        data-correo={contacto.correo ?? ''}
+        data-instagram={contacto.instagram ?? ''}
+        novalidate
+      >
+        <div class="campo">
+          <label for="nombres">Sus nombres</label>
+          <input id="nombres" name="nombres" type="text" autocomplete="name" required placeholder="Ej.: Ana y Luis" />
+        </div>
+
+        <div class="campo-doble">
+          <div class="campo">
+            <label for="fecha">Fecha del evento</label>
+            <input id="fecha" name="fecha" type="date" required />
+          </div>
+          <div class="campo">
+            <label for="lugar">Lugar o ciudad</label>
+            <input id="lugar" name="lugar" type="text" required placeholder="Ej.: Lima" />
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="experiencia">Experiencia o sesión</label>
+          <select id="experiencia" name="experiencia" required>
+            <option value="" disabled selected>Elijan una opción</option>
+            {opcionesConsulta.map((o) => <option value={o.valor}>{o.etiqueta}</option>)}
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="mensaje">Cuéntennos de su historia <span>(opcional)</span></label>
+          <textarea id="mensaje" name="mensaje" rows="5"></textarea>
+        </div>
+
+        <p class="formulario__error" role="alert" data-error hidden></p>
+        <p class="formulario__estado" role="status" data-estado hidden></p>
+
+        {
+          canal ? (
+            <>
+              <button class="boton" type="submit">
+                {textoBoton[canal]}
+              </button>
+              {canal === 'instagram' && (
+                <p class="formulario__ayuda">
+                  {`Instagram no permite dejar el mensaje escrito: lo copiamos por ustedes y abrimos el chat con @${contacto.instagram}. Solo tienen que pegarlo y enviarlo.`}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <button class="boton" type="submit" aria-disabled="true" aria-describedby="sin-canal">
+                Enviar consulta
+              </button>
+              <p id="sin-canal" class="visualmente-oculto">El envío todavía no está activo.</p>
+              <Pendiente titulo="Envío desactivado">
+                El brochure no trae WhatsApp ni correo. Para activar el envío, completen <code>contacto</code> en{' '}
+                <code>src/data/altar.ts</code> con el número de WhatsApp (con código de país) o el correo oficial.
+              </Pendiente>
+            </>
+          )
+        }
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-consulta]');
+  if (form) {
+    const select = form.querySelector<HTMLSelectElement>('#experiencia');
+    const error = form.querySelector<HTMLElement>('[data-error]');
+    const estado = form.querySelector<HTMLElement>('[data-estado]');
+
+    // Preselecciona la experiencia que viene en el enlace (?experiencia=...).
+    const elegida = new URLSearchParams(location.search).get('experiencia');
+    if (select && elegida && [...select.options].some((o) => o.value === elegida)) {
+      select.value = elegida;
+    }
+
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      if (!error) return;
+
+      const canal = form.dataset.canal;
+      if (!canal) {
+        error.textContent = 'El envío todavía no está activo en esta vista previa.';
+        error.hidden = false;
+        return;
+      }
+
+      if (!form.checkValidity()) {
+        const invalido = form.querySelector<HTMLElement>(':invalid');
+        error.textContent = 'Completen sus nombres, la fecha, el lugar y la experiencia.';
+        error.hidden = false;
+        invalido?.focus();
+        return;
+      }
+      error.hidden = true;
+
+      const datos = new FormData(form);
+      const experiencia = select?.selectedOptions[0]?.textContent ?? '';
+      const texto = [
+        `Hola, somos ${datos.get('nombres')}.`,
+        `Queremos consultar la fecha ${datos.get('fecha')} en ${datos.get('lugar')}.`,
+        `Nos interesa: ${experiencia}.`,
+        String(datos.get('mensaje') ?? '').trim(),
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      if (canal === 'whatsapp') {
+        window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+      } else if (canal === 'instagram') {
+        // El chat se abre en el mismo gesto del clic para que el navegador no lo bloquee.
+        const copia = navigator.clipboard?.writeText(texto) ?? Promise.reject(new Error('sin portapapeles'));
+        window.open(`https://ig.me/m/${form.dataset.instagram}`, '_blank', 'noopener');
+        if (estado) {
+          copia
+            .then(() => {
+              estado.textContent = 'Mensaje copiado. Péguenlo en el chat de Instagram y envíenlo.';
+            })
+            .catch(() => {
+              estado.textContent = `No pudimos copiar el mensaje. Cópienlo aquí y péguenlo en Instagram:\n\n${texto}`;
+            })
+            .finally(() => {
+              estado.hidden = false;
+            });
+        }
+      } else {
+        const asunto = encodeURIComponent(`Consulta de fecha · ${datos.get('fecha')}`);
+        location.href = `mailto:${form.dataset.correo}?subject=${asunto}&body=${encodeURIComponent(texto)}`;
+      }
+    });
+  }
+</script>
+
+<style>
+  .contacto {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: start;
+  }
+
+  .contacto__intro {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .contacto__intro .antetitulo {
+    margin-bottom: -0.5rem;
+  }
+
+  .contacto__intro p {
+    max-width: 44ch;
+    color: var(--texto-suave);
+  }
+
+  .contacto__nota {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linea);
+    font-size: 0.92rem;
+  }
+
+  .contacto__nota strong {
+    color: var(--carbon);
+  }
+
+  .formulario {
+    display: grid;
+    gap: 1.4rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--superficie);
+  }
+
+  .campo {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .campo-doble {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.4rem;
+  }
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--carbon);
+  }
+
+  label span {
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: none;
+    color: var(--texto-suave);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--marron);
+    border-radius: 0;
+    background: var(--marfil);
+    color: var(--carbon);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #857c71;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--carbon);
+    outline-offset: 1px;
+  }
+
+  .formulario__error {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--marron);
+    background: var(--marfil);
+    font-size: 0.95rem;
+  }
+
+  .formulario__estado {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--carbon);
+    background: var(--marfil);
+    font-size: 0.95rem;
+    white-space: pre-line;
+  }
+
+  .formulario__ayuda {
+    font-size: 0.88rem;
+    color: var(--texto-suave);
+    max-width: 52ch;
+  }
+
+  .formulario .boton {
+    justify-self: start;
+  }
+
+  code {
+    font-size: 0.88em;
+  }
+
+  @media (max-width: 59.99rem) {
+    .contacto {
+      grid-template-columns: 1fr;
+    }
+
+    .formulario .boton {
+      justify-self: stretch;
+    }
+  }
+</style>

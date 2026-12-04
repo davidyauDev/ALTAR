@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import { proceso } from '../data/altar';
+import { fotos } from '../data/fotos';
+---
+
+<Base
+  titulo="Proceso de trabajo"
+  descripcion="Cómo trabajamos: desde la primera conversación hasta la edición y entrega de su película y sus fotos."
+  actual="proceso"
+>
+  <section class="seccion" aria-labelledby="titulo-pagina">
+    <div class="contenedor proceso">
+      <div class="proceso__intro">
+        <span class="antetitulo">Proceso de trabajo</span>
+        <h1 id="titulo-pagina">De la primera conversación a la entrega</h1>
+        <p>
+          Seis pasos para acompañarlos con calma: conocerlos, elegir juntos la cobertura, prepararnos con ustedes y estar presentes
+          el gran día.
+        </p>
+        <div class="proceso__foto">
+          <Foto foto={fotos.esposCipreses} prioridad sizes="(min-width: 60rem) 38vw, 100vw" anchos={[480, 800, 1200]} />
+        </div>
+      </div>
+
+      <ol class="pasos">
+        {
+          proceso.map((p, i) => (
+            <li class="paso">
+              <span class="paso__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h2 class="paso__titulo">{p.titulo}</h2>
+                <p>{p.texto}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion seccion--oscura" aria-labelledby="titulo-consulta">
+    <div class="contenedor cabecera-seccion centrado consulta">
+      <span class="antetitulo">Paso uno</span>
+      <h2 id="titulo-consulta">Conversemos</h2>
+      <p>Cuéntennos la fecha y el lugar de su boda, y qué les gustaría que contemos.</p>
+      <a class="boton" href="/contacto/">Consultar fecha</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .proceso {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: start;
+  }
+
+  .proceso__intro {
+    display: grid;
+    gap: 1.5rem;
+    position: sticky;
+    top: calc(var(--cabecera) + 2rem);
+  }
+
+  .proceso__intro .antetitulo {
+    margin-bottom: -0.5rem;
+  }
+
+  .proceso__intro p {
+    max-width: 44ch;
+    color: var(--texto-suave);
+  }
+
+  .proceso__foto {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    margin-top: 0.5rem;
+    background: var(--superficie);
+  }
+
+  .pasos {
+    list-style: none;
+    counter-reset: paso;
+  }
+
+  .paso {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1rem;
+    padding-block: clamp(1.75rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--linea);
+  }
+
+  .paso:last-child {
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .paso__num {
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem);
+    line-height: 1;
+    color: var(--marron);
+  }
+
+  .paso__titulo {
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  }
+
+  .paso p {
+    max-width: 46ch;
+    color: var(--texto-suave);
+  }
+
+  .consulta {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 59.99rem) {
+    .proceso {
+      grid-template-columns: 1fr;
+    }
+
+    .proceso__intro {
+      position: static;
+    }
+  }
+</style>

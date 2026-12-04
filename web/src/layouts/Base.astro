@@ -1,0 +1,424 @@
+---
+import '@fontsource/cinzel/latin-400.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/pt-sans/latin-400.css';
+import '@fontsource/pt-sans/latin-700.css';
+import '@fontsource/pt-sans/latin-400-italic.css';
+import '../styles/global.css';
+
+import logoCarbon from '../assets/marca/logo-carbon.png';
+import logoMarfil from '../assets/marca/logo-marfil.png';
+import { INDEXAR, VISTA_PREVIA, contacto, marca, servicios, urlInstagram } from '../data/altar';
+
+interface Props {
+  /** Título de la página; la portada pasa el título completo. */
+  titulo: string;
+  descripcion: string;
+  /** Clave de navegación de la página actual. */
+  actual?: 'inicio' | 'portafolio' | 'experiencias' | 'antes-del-si' | 'proceso' | 'contacto';
+  tituloCompleto?: boolean;
+}
+
+const { titulo, descripcion, actual, tituloCompleto = false } = Astro.props;
+const tituloDoc = tituloCompleto ? titulo : `${titulo} · ${marca.nombre}`;
+
+const navegacion = [
+  { href: '/portafolio/', texto: 'Portafolio', clave: 'portafolio' },
+  { href: '/experiencias/', texto: 'Experiencias', clave: 'experiencias' },
+  { href: '/antes-del-si/', texto: 'Antes del sí', clave: 'antes-del-si' },
+  { href: '/proceso/', texto: 'Proceso', clave: 'proceso' },
+] as const;
+
+const hayCanalDirecto = Boolean(contacto.whatsapp || contacto.correo);
+const pendientes = [
+  !hayCanalDirecto &&
+    (contacto.instagram
+      ? 'WhatsApp o correo para las consultas (hoy se envían por mensaje de Instagram)'
+      : 'canal de contacto (WhatsApp o correo) para el botón «Consultar fecha»'),
+  'películas y tráileres de boda (hoy solo hay dos Save the Date de Instagram)',
+  'originales en alta resolución de las fotos (hoy salen del PDF)',
+].filter(Boolean) as string[];
+
+const anchoLogo = 148;
+const altoLogo = Math.round((anchoLogo * logoCarbon.height) / logoCarbon.width);
+const anio = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloDoc}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#f3f2ed" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:site_name" content={marca.nombre} />
+    <meta property="og:title" content={tituloDoc} />
+    <meta property="og:description" content={descripcion} />
+    <!-- DEPLOY STEP: al publicar, añade og:url y og:image con la URL absoluta final. -->
+    {!INDEXAR && <meta name="robots" content="noindex" />}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    {
+      VISTA_PREVIA && (
+        <div class="aviso-previa" role="note">
+          <div class="contenedor">
+            <strong>Vista previa</strong> · Pendiente para publicar: {pendientes.join('; ')}.
+          </div>
+        </div>
+      )
+    }
+
+    <header class="cabecera">
+      <div class="contenedor cabecera__fila">
+        <a class="cabecera__logo" href="/" aria-label={`${marca.nombre}, ir al inicio`}>
+          <img src={logoCarbon.src} width={anchoLogo} height={altoLogo} alt="" />
+        </a>
+
+        <button
+          class="cabecera__menu"
+          type="button"
+          aria-expanded="false"
+          aria-controls="navegacion"
+          data-menu
+        >
+          <span class="cabecera__menu-icono" aria-hidden="true"></span>
+          <span>Menú</span>
+        </button>
+
+        <nav id="navegacion" class="nav" aria-label="Principal">
+          <ul class="nav__lista">
+            {
+              navegacion.map((item) => (
+                <li>
+                  <a
+                    class="nav__enlace"
+                    href={item.href}
+                    aria-current={actual === item.clave ? 'page' : undefined}
+                  >
+                    {item.texto}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="boton nav__cta" href="/contacto/" aria-current={actual === 'contacto' ? 'page' : undefined}>
+            Consultar fecha
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="pie seccion--oscura">
+      <div class="contenedor pie__rejilla">
+        <div class="pie__marca">
+          <img src={logoMarfil.src} width={anchoLogo} height={altoLogo} alt={marca.nombre} />
+          <p class="pie__lema">{marca.posicionamiento}</p>
+          <p class="pie__texto">{marca.servicio}. Fundado por {marca.fundadores}.</p>
+        </div>
+
+        <nav aria-label="Pie de página">
+          <h2 class="pie__titulo">Explorar</h2>
+          <ul class="pie__lista">
+            <li><a href="/">Inicio</a></li>
+            {navegacion.map((item) => <li><a href={item.href}>{item.texto}</a></li>)}
+            <li><a href="/contacto/">Consultar fecha</a></li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2 class="pie__titulo">Servicios</h2>
+          <ul class="pie__lista">
+            {servicios.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="pie__titulo">Consultas</h2>
+          <ul class="pie__lista">
+            {contacto.whatsapp && <li><a href={`https://wa.me/${contacto.whatsapp}`}>WhatsApp</a></li>}
+            {contacto.correo && <li><a href={`mailto:${contacto.correo}`}>{contacto.correo}</a></li>}
+            {urlInstagram && <li><a href={urlInstagram} target="_blank" rel="noopener">Instagram @{contacto.instagram}</a></li>}
+            <li><a href="/contacto/">Formulario de consulta</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="contenedor pie__legal">
+        <p>© {anio} {marca.nombre} · {marca.servicio}</p>
+      </div>
+    </footer>
+
+    <script>
+      // Menú móvil: sin JavaScript la navegación queda siempre visible.
+      const boton = document.querySelector<HTMLButtonElement>('[data-menu]');
+      const nav = document.getElementById('navegacion');
+      if (boton && nav) {
+        const cerrar = () => {
+          boton.setAttribute('aria-expanded', 'false');
+          nav.classList.remove('nav--abierta');
+        };
+        boton.addEventListener('click', () => {
+          const abierta = boton.getAttribute('aria-expanded') === 'true';
+          boton.setAttribute('aria-expanded', String(!abierta));
+          nav.classList.toggle('nav--abierta', !abierta);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && boton.getAttribute('aria-expanded') === 'true') {
+            cerrar();
+            boton.focus();
+          }
+        });
+        matchMedia('(min-width: 60rem)').addEventListener('change', cerrar);
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .aviso-previa {
+    background: var(--carbon);
+    color: var(--beige);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    padding-block: 0.6rem;
+  }
+
+  .aviso-previa strong {
+    color: var(--marfil);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Cabecera ---------------------------------------------------------------- */
+
+  .cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(243 242 237 / 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .cabecera__fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: var(--cabecera);
+  }
+
+  .cabecera__logo {
+    display: inline-flex;
+    padding-block: 0.75rem;
+  }
+
+  .cabecera__logo img {
+    width: clamp(118px, 12vw, 148px);
+    height: auto;
+  }
+
+  .cabecera__menu {
+    display: none;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+  }
+
+  .nav__lista {
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2.25rem);
+    list-style: none;
+  }
+
+  .nav__enlace {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--carbon);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s ease;
+  }
+
+  .nav__enlace:hover,
+  .nav__enlace[aria-current='page'] {
+    border-bottom-color: var(--marron);
+  }
+
+  .nav__cta {
+    min-height: 2.75rem;
+    padding-inline: 1.3rem;
+  }
+
+  @media (max-width: 59.99rem) {
+    :global(html.js) .cabecera__menu {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 2.75rem;
+      padding: 0 0.25rem;
+      border: 0;
+      background: none;
+      color: var(--carbon);
+      font: 700 0.78rem/1 var(--sans);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .cabecera__menu-icono,
+    .cabecera__menu-icono::before {
+      display: block;
+      width: 1.4rem;
+      height: 1px;
+      background: currentColor;
+      transition: transform 0.25s ease;
+    }
+
+    .cabecera__menu-icono {
+      position: relative;
+      transform: translateY(-3px);
+    }
+
+    .cabecera__menu-icono::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+    }
+
+    .cabecera__menu[aria-expanded='true'] .cabecera__menu-icono {
+      transform: translateY(0) rotate(45deg);
+    }
+
+    .cabecera__menu[aria-expanded='true'] .cabecera__menu-icono::before {
+      transform: translateY(-6px) rotate(-90deg);
+    }
+
+    .cabecera__fila {
+      flex-wrap: wrap;
+    }
+
+    .nav {
+      flex-basis: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+    }
+
+    :global(html.js) .nav:not(.nav--abierta) {
+      display: none;
+    }
+
+    .nav__lista {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .nav__lista li + li {
+      border-top: 1px solid var(--linea);
+    }
+
+    .nav__enlace {
+      width: 100%;
+      min-height: 3.25rem;
+      border-bottom: 0;
+    }
+
+    .nav__enlace[aria-current='page'] {
+      color: var(--marron);
+    }
+  }
+
+  /* Pie --------------------------------------------------------------------- */
+
+  .pie {
+    padding-block: clamp(3.5rem, 8vw, 6rem) 2rem;
+  }
+
+  .pie__rejilla {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+
+  .pie__marca {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .pie__marca img {
+    width: 148px;
+    height: auto;
+  }
+
+  .pie__lema {
+    font-family: var(--display);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    color: var(--marfil);
+  }
+
+  .pie__texto {
+    font-size: 0.92rem;
+    color: var(--texto-suave);
+  }
+
+  .pie__titulo {
+    margin-bottom: 1rem;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--marfil);
+  }
+
+  .pie__lista {
+    list-style: none;
+    display: grid;
+    gap: 0.15rem;
+    font-size: 0.95rem;
+    color: var(--texto-suave);
+  }
+
+  .pie__lista a {
+    display: inline-block;
+    padding-block: 0.3rem;
+    text-decoration: none;
+  }
+
+  .pie__lista a:hover {
+    color: var(--marfil);
+    text-decoration: underline;
+  }
+
+  .pie__legal {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--linea);
+    font-size: 0.82rem;
+    color: var(--texto-suave);
+  }
+</style>

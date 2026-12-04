@@ -1,0 +1,51 @@
+---
+// Nota para el propietario. Solo aparece mientras VISTA_PREVIA sea true.
+import { VISTA_PREVIA } from '../data/altar';
+
+interface Props {
+  titulo?: string;
+}
+
+const { titulo = 'Pendiente para publicar' } = Astro.props;
+---
+
+{
+  VISTA_PREVIA && (
+    <aside class="pendiente" aria-label="Nota de vista previa para el propietario">
+      <strong>{titulo}</strong>
+      <div>
+        <slot />
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .pendiente {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--marron);
+    background: rgb(214 201 182 / 0.28);
+    color: var(--carbon);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .pendiente strong {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  :global(.seccion--oscura) .pendiente {
+    border-color: var(--beige);
+    background: rgb(214 201 182 / 0.08);
+    color: var(--beige);
+  }
+
+  :global(.seccion--oscura) .pendiente strong {
+    color: var(--beige);
+  }
+</style>
