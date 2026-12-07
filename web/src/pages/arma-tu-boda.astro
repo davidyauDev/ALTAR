@@ -1,0 +1,991 @@
+---
+// Configurador «Arma tu boda»: la pareja marca las partes de su boda y la web
+// recomienda una experiencia, ofrece la opción superior y suma extras.
+// Toda la lógica corre en el navegador con los datos de src/data/altar.ts.
+import Base from '../layouts/Base.astro';
+import {
+  MOSTRAR_PRECIOS,
+  configurador,
+  contacto,
+  etapas,
+  experiencias,
+  extrasConfigurador,
+  sesiones,
+  soles,
+} from '../data/altar';
+
+const canal = contacto.whatsapp ? 'whatsapp' : contacto.correo ? 'correo' : contacto.instagram ? 'instagram' : '';
+
+const datos = {
+  mostrarPrecios: MOSTRAR_PRECIOS,
+  precioEtapa: configurador.precioEtapaAdicional,
+  precioDron: configurador.precioDron,
+  umbral: configurador.umbralSubirPaquete,
+  paquetes: experiencias.map((e) => ({
+    slug: e.slug,
+    nombre: e.nombre,
+    lema: e.lema,
+    etapas: e.etapas,
+    incluyeDron: e.incluyeDron,
+    precio: e.precio,
+    pelicula: e.pelicula,
+    trailer: e.trailer,
+    fotos: e.fotos,
+    galeria: e.galeria,
+    reserva: e.reserva,
+    extras: e.extras,
+  })),
+};
+
+const precioExtra = (precio: number | null) =>
+  precio === null ? 'A cotizar' : MOSTRAR_PRECIOS ? soles(precio) : 'Consultar';
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<Base
+  titulo="Arma tu boda"
+  descripcion="Marquen las partes de su boda y les recomendamos la experiencia de video y fotografía de ALTAR que mejor encaja."
+  actual="arma-tu-boda"
+>
+  <section class="seccion arma-apertura" aria-labelledby="titulo-pagina">
+    <div class="contenedor cabecera-seccion">
+      <span class="antetitulo">Arma tu boda</span>
+      <h1 id="titulo-pagina">Cuéntennos su boda, les decimos qué experiencia encaja</h1>
+      <p>
+        Marquen las partes que tendrá su día. Con eso les recomendamos una experiencia y, si quieren, una opción más completa.
+        Toma un minuto.
+      </p>
+    </div>
+  </section>
+
+  <section class="seccion arma-seccion" aria-label="Configurador">
+    <noscript>
+      <div class="contenedor">
+        <p class="arma-noscript">
+          Para armar su boda aquí hace falta JavaScript. También pueden <a href="/contacto/">escribirnos directamente</a>.
+        </p>
+      </div>
+    </noscript>
+
+    <form
+      class="contenedor arma-grid"
+      data-arma
+      data-canal={canal}
+      data-whatsapp={contacto.whatsapp ?? ''}
+      data-correo={contacto.correo ?? ''}
+      data-instagram={contacto.instagram ?? ''}
+      novalidate
+    >
+      <div class="arma-pasos">
+        <!-- 01 · Etapas -->
+        <fieldset class="paso">
+          <legend class="paso__titulo"><span class="paso__num">01</span> Las partes de su boda</legend>
+          <div class="paso__cabecera">
+            <p class="paso__ayuda">Marquen todas las que tendrá su boda. Si aún no lo saben, marquen las que más les importan.</p>
+            <button type="button" class="boton boton--linea boton--chico" data-todas>Marcar toda la boda</button>
+          </div>
+          <div class="opciones opciones--etapas">
+            {
+              etapas.map((e, i) => (
+                <label class="opcion">
+                  <input type="checkbox" name="etapa" value={e.nombre} />
+                  <span class="opcion__nombre">
+                    <span class="opcion__num" aria-hidden="true">{num(i)}</span>
+                    {e.nombre}
+                  </span>
+                  <span class="opcion__desc">{e.descripcion}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <!-- 02 · Detalles -->
+        <fieldset class="paso">
+          <legend class="paso__titulo"><span class="paso__num">02</span> Detalles</legend>
+
+          <fieldset class="grupo">
+            <legend class="grupo__titulo">¿Quieren tomas aéreas con dron?</legend>
+            <div class="pastillas">
+              <label class="pastilla"><input type="radio" name="dron" value="no" checked /> No</label>
+              <label class="pastilla"><input type="radio" name="dron" value="si" /> Sí</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="grupo">
+            <legend class="grupo__titulo">¿Cuánto dura la celebración?</legend>
+            <div class="pastillas">
+              <label class="pastilla"><input type="radio" name="dias" value="uno" checked /> Un día</label>
+              <label class="pastilla"><input type="radio" name="dias" value="varios" /> Más de un día</label>
+            </div>
+          </fieldset>
+
+          <div class="campo-doble">
+            <div class="campo">
+              <label for="fecha">Fecha de la boda</label>
+              <input id="fecha" name="fecha" type="date" required />
+            </div>
+            <div class="campo">
+              <label for="lugar">Lugar o ciudad</label>
+              <input id="lugar" name="lugar" type="text" required placeholder="Ej.: Lima" />
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 03 · Extras -->
+        <fieldset class="paso">
+          <legend class="paso__titulo"><span class="paso__num">03</span> Extras <span class="paso__opcional">(opcional)</span></legend>
+          <div class="opciones">
+            {
+              extrasConfigurador.map((x) => (
+                <label class="opcion">
+                  <input type="checkbox" name="extra" value={x.nombre} />
+                  <span class="opcion__nombre">
+                    {x.nombre}
+                    <span class="opcion__precio">{precioExtra(x.precio)}</span>
+                  </span>
+                  <span class="opcion__desc">{x.detalle}</span>
+                </label>
+              ))
+            }
+          </div>
+
+          <fieldset class="grupo">
+            <legend class="grupo__titulo">Sesiones antes del sí</legend>
+            <div class="opciones opciones--sesiones">
+              {
+                sesiones.map((s) => (
+                  <label class="opcion">
+                    <input type="checkbox" name="sesion" value={s.nombre} />
+                    <span class="opcion__nombre">
+                      {s.nombre}
+                      <span class="opcion__precio">{precioExtra(s.precio)}</span>
+                    </span>
+                    <span class="opcion__desc">{s.formato}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+        </fieldset>
+      </div>
+
+      <!-- Resumen en vivo -->
+      <aside class="resumen seccion--oscura" id="resumen" aria-labelledby="titulo-resumen">
+        <h2 id="titulo-resumen" class="visualmente-oculto">Su recomendación</h2>
+        <p class="visualmente-oculto" aria-live="polite" data-anuncio></p>
+
+        <p class="resumen__vacio" data-vacio>Marquen al menos una parte de su boda para ver la experiencia que les recomendamos.</p>
+
+        <div data-lleno hidden>
+          <div class="eleccion">
+            <div class="eleccion__cabecera">
+              <span class="antetitulo">Les recomendamos</span>
+              <label class="eleccion__radio" data-radio-rec>
+                <input type="radio" name="eleccion" value="recomendada" checked /> <span>Elegida</span>
+              </label>
+            </div>
+            <p class="eleccion__nombre" data-rec-nombre></p>
+            <p class="eleccion__lema" data-rec-lema></p>
+            <ul class="eleccion__lista" data-rec-lista></ul>
+            <p class="eleccion__nota" data-rec-nota hidden></p>
+            <p class="eleccion__total" data-rec-total hidden></p>
+          </div>
+
+          <div class="eleccion eleccion--alt" data-alt hidden>
+            <div class="eleccion__cabecera">
+              <span class="antetitulo" data-alt-titulo>Una experiencia más completa</span>
+              <label class="eleccion__radio">
+                <input type="radio" name="eleccion" value="alternativa" /> <span>Elegir esta</span>
+              </label>
+            </div>
+            <p class="eleccion__nombre" data-alt-nombre></p>
+            <ul class="eleccion__lista" data-alt-lista></ul>
+            <p class="eleccion__total" data-alt-total hidden></p>
+          </div>
+
+          <ul class="resumen__notas" data-notas></ul>
+          <a class="boton resumen__ir" href="#paso-consultar">Consultar con esta selección</a>
+        </div>
+      </aside>
+
+      <!-- 04 · Consultar -->
+      <div class="paso paso--consultar" id="paso-consultar" role="group" aria-labelledby="titulo-consultar">
+        <p class="paso__titulo" id="titulo-consultar"><span class="paso__num">04</span> Consultar fecha</p>
+        <div class="campo">
+          <label for="nombres">Sus nombres</label>
+          <input id="nombres" name="nombres" type="text" autocomplete="name" required placeholder="Ej.: Ana y Luis" />
+        </div>
+        <div class="campo">
+          <label for="mensaje">¿Algo más que quieran contarnos? <span>(opcional)</span></label>
+          <textarea id="mensaje" name="mensaje" rows="4"></textarea>
+        </div>
+        <p class="formulario__error" role="alert" data-error hidden></p>
+        <p class="formulario__estado" role="status" data-estado hidden></p>
+        <button class="boton" type="submit">Enviar mi selección</button>
+        {
+          canal === 'instagram' && (
+            <p class="paso__ayuda">
+              {`Instagram no permite dejar el mensaje escrito: lo copiamos por ustedes y abrimos el chat con @${contacto.instagram}. Solo tienen que pegarlo y enviarlo.`}
+            </p>
+          )
+        }
+      </div>
+    </form>
+  </section>
+
+  <!-- Barra inferior en celular: muestra la recomendación y lleva al resumen -->
+  <a class="barra-arma" href="#resumen" data-barra hidden>
+    <span>Les recomendamos <strong data-barra-nombre></strong></span>
+    <span class="barra-arma__ver">Ver ↓</span>
+  </a>
+
+  <script is:inline type="application/json" id="datos-arma" set:html={JSON.stringify(datos)}></script>
+</Base>
+
+<script>
+  import { enviarConsulta, fechaLegible, leerDestino } from '../scripts/consulta';
+
+  interface Paquete {
+    slug: string;
+    nombre: string;
+    lema: string;
+    etapas: number;
+    incluyeDron: boolean;
+    precio: number;
+    pelicula: string;
+    trailer: string;
+    fotos: number;
+    galeria: string;
+    reserva: number;
+    extras: string[];
+  }
+  interface Datos {
+    mostrarPrecios: boolean;
+    precioEtapa: number;
+    precioDron: number;
+    umbral: number;
+    paquetes: Paquete[];
+  }
+
+  const datos: Datos = JSON.parse(document.getElementById('datos-arma')!.textContent!);
+  const form = document.querySelector<HTMLFormElement>('[data-arma]');
+
+  const soles = (n: number) => `S/ ${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}`;
+  const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios);
+  const paquetes = [...datos.paquetes].sort((a, b) => a.etapas - b.etapas);
+
+  /** Precio de un paquete para n etapas, sumando etapas adicionales y dron si hacen falta. */
+  function costo(p: Paquete, n: number, dron: boolean) {
+    const extra = Math.max(0, n - p.etapas);
+    return p.precio + extra * datos.precioEtapa + (dron && !p.incluyeDron ? datos.precioDron : 0);
+  }
+
+  /**
+   * Base: el paquete más grande que no supera las etapas marcadas, más etapas adicionales.
+   * Si el paquete que ya las cubre cuesta como mucho `umbral` más, se recomienda ese.
+   * La alternativa es siempre el paquete siguiente.
+   */
+  function recomendar(n: number, dron: boolean) {
+    const base = [...paquetes].reverse().find((p) => p.etapas <= n) ?? paquetes[0];
+    const cubre = paquetes.find((p) => p.etapas >= n) ?? paquetes[paquetes.length - 1];
+    let rec = base;
+    if (cubre !== base && costo(cubre, n, dron) - costo(base, n, dron) <= datos.umbral) rec = cubre;
+    const alt = paquetes[paquetes.indexOf(rec) + 1] ?? null;
+    return { rec, alt };
+  }
+
+  function detalle(p: Paquete, n: number, dron: boolean) {
+    const items: string[] = [];
+    const extra = Math.max(0, n - p.etapas);
+    if (p.etapas >= 10) {
+      items.push('Toda la boda: las 10 etapas');
+    } else {
+      items.push(`${p.etapas} etapas incluidas`);
+      if (extra) {
+        items.push(
+          `+ ${extra} ${plural(extra, 'etapa adicional', 'etapas adicionales')}` +
+            (datos.mostrarPrecios ? ` (${soles(datos.precioEtapa)} c/u)` : ''),
+        );
+      }
+    }
+    if (dron) {
+      items.push(
+        p.incluyeDron
+          ? 'Tomas aéreas con dron incluidas'
+          : '+ Tomas aéreas con dron' + (datos.mostrarPrecios ? ` (${soles(datos.precioDron)})` : ''),
+      );
+    }
+    items.push(`Película de ${p.pelicula} y tráiler de ${p.trailer}`);
+    items.push(`${p.fotos} fotos digitales editadas`);
+    items.push(`Galería digital por ${p.galeria}`);
+    for (const x of p.extras) if (!(dron && x === 'Tomas aéreas')) items.push(x);
+    items.push(`Reserva con el ${p.reserva} %`);
+    return items;
+  }
+
+  function llenarLista(ul: HTMLElement, items: string[]) {
+    ul.replaceChildren(...items.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  }
+
+  if (form) {
+    const q = <T extends HTMLElement>(sel: string) => form.querySelector<T>(sel)!;
+    const marcados = (nombre: string) =>
+      [...form.querySelectorAll<HTMLInputElement>(`input[name="${nombre}"]:checked`)].map((i) => i.value);
+    const valor = (nombre: string) => form.querySelector<HTMLInputElement>(`input[name="${nombre}"]:checked`)?.value ?? '';
+
+    const casillasEtapa = [...form.querySelectorAll<HTMLInputElement>('input[name="etapa"]')];
+    const botonTodas = q<HTMLButtonElement>('[data-todas]');
+    const anuncio = q('[data-anuncio]');
+    const barra = document.querySelector<HTMLAnchorElement>('[data-barra]');
+    const resumen = q('#resumen');
+    let ultimoAnuncio = '';
+    let resumenVisible = false;
+
+    function estado() {
+      const lista = marcados('etapa');
+      const n = lista.length;
+      const dron = valor('dron') === 'si';
+      return { lista, n, dron, dias: valor('dias'), extras: marcados('extra'), sesiones: marcados('sesion') };
+    }
+
+    function pintar() {
+      const e = estado();
+      botonTodas.textContent = e.n === casillasEtapa.length ? 'Quitar todas' : 'Marcar toda la boda';
+      q('[data-vacio]').hidden = e.n > 0;
+      q('[data-lleno]').hidden = e.n === 0;
+      actualizarBarra(e.n);
+      if (e.n === 0) return;
+
+      const { rec, alt } = recomendar(e.n, e.dron);
+      const totalRec = costo(rec, e.n, e.dron);
+
+      q('[data-rec-nombre]').textContent = rec.nombre;
+      q('[data-rec-lema]').textContent = rec.lema;
+      llenarLista(q('[data-rec-lista]'), detalle(rec, e.n, e.dron));
+
+      const nota = q('[data-rec-nota]');
+      const libres = rec.etapas < 10 ? rec.etapas - e.n : 0;
+      nota.hidden = libres <= 0;
+      nota.textContent =
+        libres > 0
+          ? `Esta experiencia cubre ${rec.etapas} etapas: aún pueden sumar ${libres} ${plural(libres, 'etapa', 'etapas')} sin costo.`
+          : '';
+
+      const total = q('[data-rec-total]');
+      total.hidden = !datos.mostrarPrecios;
+      total.textContent = datos.mostrarPrecios ? `Estimado: ${soles(totalRec)}` : '';
+
+      const bloqueAlt = q('[data-alt]');
+      bloqueAlt.hidden = !alt;
+      if (alt) {
+        const diferencia = costo(alt, e.n, e.dron) - totalRec;
+        q('[data-alt-titulo]').textContent = datos.mostrarPrecios
+          ? diferencia > 0
+            ? `Por ${soles(diferencia)} más`
+            : 'Por el mismo precio'
+          : 'Una experiencia más completa';
+        q('[data-alt-nombre]').textContent = alt.nombre;
+        llenarLista(q('[data-alt-lista]'), detalle(alt, Math.min(e.n, alt.etapas), e.dron));
+        const totalAlt = q('[data-alt-total]');
+        totalAlt.hidden = !datos.mostrarPrecios;
+        totalAlt.textContent = datos.mostrarPrecios ? `Estimado: ${soles(costo(alt, e.n, e.dron))}` : '';
+      } else {
+        q<HTMLInputElement>('input[name="eleccion"][value="recomendada"]').checked = true;
+      }
+      q('[data-radio-rec]').hidden = !alt;
+      form.querySelectorAll<HTMLInputElement>('input[name="eleccion"]').forEach((r) => {
+        r.closest('label')!.querySelector('span')!.textContent = r.checked ? 'Elegida' : 'Elegir esta';
+      });
+
+      const notas = ['La movilidad se calcula según la ubicación del evento.'];
+      if (e.dias === 'varios') notas.push('Las bodas de más de un día se cotizan aparte.');
+      if (e.extras.length) notas.push(`Extras a cotizar: ${e.extras.join(', ')}.`);
+      if (e.sesiones.length) notas.push(`Sesiones antes del sí: ${e.sesiones.join(', ')}.`);
+      llenarLista(q('[data-notas]'), notas);
+
+      const texto = `Les recomendamos ${rec.nombre}`;
+      if (texto !== ultimoAnuncio) {
+        anuncio.textContent = texto + (alt ? `. Alternativa: ${alt.nombre}.` : '.');
+        ultimoAnuncio = texto;
+      }
+      if (barra) barra.querySelector('[data-barra-nombre]')!.textContent = rec.nombre;
+    }
+
+    function actualizarBarra(n: number) {
+      if (!barra) return;
+      const movil = matchMedia('(max-width: 59.99rem)').matches;
+      barra.hidden = !(movil && n > 0 && !resumenVisible);
+    }
+
+    new IntersectionObserver(([entrada]) => {
+      resumenVisible = entrada.isIntersecting;
+      actualizarBarra(estado().n);
+    }).observe(resumen);
+
+    botonTodas.addEventListener('click', () => {
+      const todas = casillasEtapa.every((c) => c.checked);
+      casillasEtapa.forEach((c) => (c.checked = !todas));
+      pintar();
+    });
+
+    form.addEventListener('change', pintar);
+    matchMedia('(max-width: 59.99rem)').addEventListener('change', () => actualizarBarra(estado().n));
+
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const error = q('[data-error]');
+      const aviso = q('[data-estado]');
+      const e = estado();
+
+      const faltan: string[] = [];
+      if (e.n === 0) faltan.push('al menos una parte de su boda');
+      for (const [id, texto] of [
+        ['fecha', 'la fecha'],
+        ['lugar', 'el lugar'],
+        ['nombres', 'sus nombres'],
+      ] as const) {
+        if (!q<HTMLInputElement>(`#${id}`).value.trim()) faltan.push(texto);
+      }
+      if (faltan.length) {
+        error.textContent = `Falta completar: ${faltan.join(', ')}.`;
+        error.hidden = false;
+        (e.n === 0 ? casillasEtapa[0] : form.querySelector<HTMLElement>(':invalid'))?.focus();
+        return;
+      }
+      error.hidden = true;
+
+      const { rec, alt } = recomendar(e.n, e.dron);
+      const elegida = valor('eleccion') === 'alternativa' && alt ? alt : rec;
+      const extraEtapas = elegida.etapas >= 10 ? 0 : Math.max(0, e.n - elegida.etapas);
+      const descripcion =
+        elegida.nombre +
+        (extraEtapas ? ` + ${extraEtapas} ${plural(extraEtapas, 'etapa adicional', 'etapas adicionales')}` : '') +
+        (e.dron && !elegida.incluyeDron ? ' + dron' : '');
+
+      const datosForm = new FormData(form);
+      const texto = [
+        `Hola, somos ${datosForm.get('nombres')}. Armamos nuestra boda en su web.`,
+        `Fecha: ${fechaLegible(String(datosForm.get('fecha')))} · Lugar: ${datosForm.get('lugar')} · ${e.dias === 'varios' ? 'Más de un día' : 'Un día'}`,
+        `Etapas (${e.n}): ${e.lista.join(', ')}.`,
+        `Tomas con dron: ${e.dron ? 'sí' : 'no'}.`,
+        `Experiencia elegida: ${descripcion}.` +
+          (datos.mostrarPrecios ? ` Estimado: ${soles(costo(elegida, e.n, e.dron))} (sin movilidad).` : ''),
+        e.extras.length ? `Extras: ${e.extras.join(', ')}.` : '',
+        e.sesiones.length ? `Sesiones antes del sí: ${e.sesiones.join(', ')}.` : '',
+        String(datosForm.get('mensaje') ?? '').trim(),
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const enviado = enviarConsulta(leerDestino(form), texto, `Arma tu boda · ${fechaLegible(String(datosForm.get('fecha')))}`, (mensaje) => {
+        aviso.textContent = mensaje;
+        aviso.hidden = false;
+      });
+      if (!enviado) {
+        error.textContent = 'El envío todavía no está activo. Escríbannos desde la página de contacto.';
+        error.hidden = false;
+      }
+    });
+
+    pintar();
+  }
+</script>
+
+<style>
+  .arma-apertura {
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .arma-apertura .cabecera-seccion {
+    margin-bottom: 0;
+  }
+
+  .arma-apertura h1 {
+    max-width: 20ch;
+  }
+
+  .arma-seccion {
+    padding-top: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .arma-noscript {
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--marron);
+  }
+
+  /* Rejilla: pasos a la izquierda, resumen fijo a la derecha ----------------- */
+
+  .arma-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-areas:
+      'pasos resumen'
+      'consultar resumen';
+    gap: clamp(2.5rem, 4vw, 4rem) clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .arma-pasos {
+    grid-area: pasos;
+    display: grid;
+    gap: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .paso--consultar {
+    grid-area: consultar;
+  }
+
+  .resumen {
+    grid-area: resumen;
+    position: sticky;
+    top: calc(var(--cabecera) + 1.5rem);
+    max-height: calc(100svh - var(--cabecera) - 3rem);
+    overflow: auto;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  @media (max-width: 59.99rem) {
+    .arma-grid {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'pasos' 'resumen' 'consultar';
+    }
+
+    .resumen {
+      position: static;
+      max-height: none;
+    }
+  }
+
+  /* Pasos -------------------------------------------------------------------- */
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .paso {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .paso__titulo {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    width: 100%;
+    margin-bottom: 1.5rem;
+    padding: 0 0 1rem;
+    border-bottom: 1px solid var(--linea);
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.9rem);
+    letter-spacing: 0.04em;
+    color: var(--negro);
+  }
+
+  .paso__num {
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--marron);
+  }
+
+  .paso__opcional {
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    color: var(--texto-suave);
+  }
+
+  .paso__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  .paso__ayuda {
+    max-width: 52ch;
+    font-size: 0.95rem;
+    color: var(--texto-suave);
+  }
+
+  .boton--chico {
+    min-height: 2.75rem;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.72rem;
+  }
+
+  /* Tarjetas para marcar ------------------------------------------------------ */
+
+  .opciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  .opcion {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.85rem;
+    row-gap: 0.3rem;
+    align-content: start;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--linea);
+    background: var(--marfil);
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .opcion:hover {
+    border-color: var(--marron);
+  }
+
+  .opcion:has(input:checked) {
+    border-color: var(--marron);
+    background: var(--superficie);
+    box-shadow: inset 3px 0 0 var(--marron);
+  }
+
+  .opcion:has(input:focus-visible) {
+    outline: 2px solid var(--marron);
+    outline-offset: 2px;
+  }
+
+  .opcion input {
+    grid-row: 1 / span 2;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.2rem 0 0;
+    accent-color: var(--marron);
+  }
+
+  .opcion__nombre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    font-family: var(--display);
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    color: var(--negro);
+  }
+
+  .opcion__num {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--marron);
+  }
+
+  .opcion__precio {
+    margin-left: auto;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .opcion__desc {
+    grid-column: 2;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--texto-suave);
+  }
+
+  .opciones--sesiones .opcion__desc {
+    font-style: italic;
+  }
+
+  /* Grupos de pastillas (sí / no) -------------------------------------------- */
+
+  .grupo {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .grupo__titulo {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--carbon);
+  }
+
+  .pastillas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pastilla {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--marron);
+    font-size: 0.95rem;
+    color: var(--carbon);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .pastilla input {
+    accent-color: var(--beige);
+    margin: 0;
+  }
+
+  .pastilla:has(input:checked) {
+    background: var(--carbon);
+    border-color: var(--carbon);
+    color: var(--marfil);
+  }
+
+  .pastilla:has(input:focus-visible) {
+    outline: 2px solid var(--marron);
+    outline-offset: 2px;
+  }
+
+  /* Campos ------------------------------------------------------------------ */
+
+  .campo {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .campo-doble {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .campo label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--carbon);
+  }
+
+  .campo label span {
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: none;
+    color: var(--texto-suave);
+  }
+
+  .campo input,
+  .campo textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--marron);
+    border-radius: 0;
+    background: var(--marfil);
+    color: var(--carbon);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .campo textarea {
+    resize: vertical;
+  }
+
+  .campo input::placeholder,
+  .campo textarea::placeholder {
+    color: #857c71;
+  }
+
+  .campo input:focus-visible,
+  .campo textarea:focus-visible {
+    outline: 2px solid var(--carbon);
+    outline-offset: 1px;
+  }
+
+  .paso--consultar {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    background: var(--superficie);
+  }
+
+  .paso--consultar .paso__titulo {
+    margin-bottom: 0;
+  }
+
+  .paso--consultar .boton {
+    justify-self: start;
+  }
+
+  .formulario__error,
+  .formulario__estado {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--marron);
+    background: var(--marfil);
+    font-size: 0.95rem;
+    white-space: pre-line;
+  }
+
+  /* Resumen oscuro --------------------------------------------------------- */
+
+  .resumen__vacio {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: var(--marfil);
+  }
+
+  [data-lleno] {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  [data-lleno][hidden] {
+    display: none;
+  }
+
+  .eleccion {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .eleccion--alt {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--linea);
+  }
+
+  .eleccion--alt[hidden] {
+    display: none;
+  }
+
+  .eleccion__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .eleccion__cabecera .antetitulo {
+    margin-bottom: 0;
+  }
+
+  .eleccion__radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    font-size: 0.82rem;
+    color: var(--beige);
+  }
+
+  .eleccion__radio[hidden] {
+    display: none;
+  }
+
+  .eleccion__radio input {
+    accent-color: var(--beige);
+    margin: 0;
+  }
+
+  .eleccion__nombre {
+    font-family: var(--display);
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    color: var(--marfil);
+  }
+
+  .eleccion--alt .eleccion__nombre {
+    font-size: 1.35rem;
+  }
+
+  .eleccion__lema {
+    font-style: italic;
+    color: var(--texto-suave);
+  }
+
+  .eleccion__lista,
+  .resumen__notas {
+    list-style: none;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.95rem;
+  }
+
+  .eleccion__lista :global(li)::before {
+    content: '— ';
+    color: var(--beige);
+  }
+
+  .eleccion__nota {
+    font-size: 0.9rem;
+    color: var(--beige);
+  }
+
+  .eleccion__total {
+    font-family: var(--display);
+    font-size: 1.4rem;
+    color: var(--marfil);
+  }
+
+  .resumen__notas {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linea);
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+  }
+
+  .resumen__ir {
+    justify-self: stretch;
+  }
+
+  /* Barra inferior en celular ---------------------------------------------- */
+
+  .barra-arma {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.75rem var(--margen);
+    background: var(--carbon);
+    color: var(--beige);
+    font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 -6px 20px rgb(23 24 19 / 0.25);
+  }
+
+  .barra-arma[hidden] {
+    display: none;
+  }
+
+  .barra-arma strong {
+    font-family: var(--display);
+    font-weight: 400;
+    color: var(--marfil);
+  }
+
+  .barra-arma__ver {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+</style>

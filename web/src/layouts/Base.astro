@@ -15,7 +15,7 @@ interface Props {
   titulo: string;
   descripcion: string;
   /** Clave de navegación de la página actual. */
-  actual?: 'inicio' | 'portafolio' | 'experiencias' | 'antes-del-si' | 'proceso' | 'contacto';
+  actual?: 'inicio' | 'portafolio' | 'experiencias' | 'arma-tu-boda' | 'antes-del-si' | 'proceso' | 'contacto';
   tituloCompleto?: boolean;
 }
 
@@ -25,6 +25,7 @@ const tituloDoc = tituloCompleto ? titulo : `${titulo} · ${marca.nombre}`;
 const navegacion = [
   { href: '/portafolio/', texto: 'Portafolio', clave: 'portafolio' },
   { href: '/experiencias/', texto: 'Experiencias', clave: 'experiencias' },
+  { href: '/arma-tu-boda/', texto: 'Arma tu boda', clave: 'arma-tu-boda' },
   { href: '/antes-del-si/', texto: 'Antes del sí', clave: 'antes-del-si' },
   { href: '/proceso/', texto: 'Proceso', clave: 'proceso' },
 ] as const;

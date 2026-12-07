@@ -107,6 +107,10 @@ const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
       <div class="rejilla-tres">
         {experiencias.map((e) => <TarjetaExperiencia experiencia={e} />)}
       </div>
+      <div class="arma-cta">
+        <p>¿No saben cuál elegir? Marquen las partes de su boda y les recomendamos una.</p>
+        <a class="boton boton--linea" href="/arma-tu-boda/">Arma tu boda</a>
+      </div>
     </div>
   </section>
 
@@ -361,6 +365,21 @@ const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .arma-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem 1.75rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    text-align: center;
+  }
+
+  .arma-cta p {
+    max-width: 44ch;
+    color: var(--texto-suave);
   }
 
   /* Antes del sí ------------------------------------------------------------ */

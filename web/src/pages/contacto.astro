@@ -125,6 +125,8 @@ const movilidad = condiciones.find((c) => c.titulo === 'Movilidad');
 </Base>
 
 <script>
+  import { enviarConsulta, fechaLegible, leerDestino } from '../scripts/consulta';
+
   const form = document.querySelector<HTMLFormElement>('[data-consulta]');
   if (form) {
     const select = form.querySelector<HTMLSelectElement>('#experiencia');
@@ -161,35 +163,19 @@ const movilidad = condiciones.find((c) => c.titulo === 'Movilidad');
       const experiencia = select?.selectedOptions[0]?.textContent ?? '';
       const texto = [
         `Hola, somos ${datos.get('nombres')}.`,
-        `Queremos consultar la fecha ${datos.get('fecha')} en ${datos.get('lugar')}.`,
+        `Queremos consultar la fecha ${fechaLegible(String(datos.get('fecha')))} en ${datos.get('lugar')}.`,
         `Nos interesa: ${experiencia}.`,
         String(datos.get('mensaje') ?? '').trim(),
       ]
         .filter(Boolean)
         .join('\n');
 
-      if (canal === 'whatsapp') {
-        window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
-      } else if (canal === 'instagram') {
-        // El chat se abre en el mismo gesto del clic para que el navegador no lo bloquee.
-        const copia = navigator.clipboard?.writeText(texto) ?? Promise.reject(new Error('sin portapapeles'));
-        window.open(`https://ig.me/m/${form.dataset.instagram}`, '_blank', 'noopener');
+      enviarConsulta(leerDestino(form), texto, `Consulta de fecha · ${fechaLegible(String(datos.get('fecha')))}`, (mensaje) => {
         if (estado) {
-          copia
-            .then(() => {
-              estado.textContent = 'Mensaje copiado. Péguenlo en el chat de Instagram y envíenlo.';
-            })
-            .catch(() => {
-              estado.textContent = `No pudimos copiar el mensaje. Cópienlo aquí y péguenlo en Instagram:\n\n${texto}`;
-            })
-            .finally(() => {
-              estado.hidden = false;
-            });
+          estado.textContent = mensaje;
+          estado.hidden = false;
         }
-      } else {
-        const asunto = encodeURIComponent(`Consulta de fecha · ${datos.get('fecha')}`);
-        location.href = `mailto:${form.dataset.correo}?subject=${asunto}&body=${encodeURIComponent(texto)}`;
-      }
+      });
     });
   }
 </script>

@@ -141,6 +141,10 @@ export interface Experiencia {
   lema: string;
   descripcion: string;
   cobertura: string;
+  /** Etapas que cubre; 10 = toda la boda. Lo usa el configurador «Arma tu boda». */
+  etapas: number;
+  /** Si ya incluye tomas aéreas con dron. */
+  incluyeDron: boolean;
   pelicula: string;
   trailer: string;
   fotos: number;
@@ -159,6 +163,8 @@ export const experiencias: Experiencia[] = [
     descripcion:
       'Ideal para quienes quieren capturar los momentos clave de su boda sin perder autenticidad. Pensado para ceremonias íntimas, bodas civiles o celebraciones más breves, donde cada instante cuenta.',
     cobertura: 'Eligen 4 etapas',
+    etapas: 4,
+    incluyeDron: false,
     pelicula: '40 minutos',
     trailer: '1 minuto',
     fotos: 400,
@@ -175,6 +181,8 @@ export const experiencias: Experiencia[] = [
     descripcion:
       'Pensado para quienes desean capturar lo esencial de su boda sin dejar de lado los detalles importantes. Un equilibrio entre lo íntimo y lo memorable, con la libertad de enfocarte en los momentos que más te representan.',
     cobertura: 'Eligen 6 etapas',
+    etapas: 6,
+    incluyeDron: false,
     pelicula: '50 minutos',
     trailer: '2 minutos',
     fotos: 600,
@@ -191,6 +199,8 @@ export const experiencias: Experiencia[] = [
     descripcion:
       'Diseñado para quienes desean una cobertura total, sin omitir ningún detalle. Desde los preparativos hasta la última canción, cada etapa es parte del legado visual que recordarán por siempre. Una experiencia cinematográfica completa.',
     cobertura: 'Toda la boda',
+    etapas: 10,
+    incluyeDron: true,
     pelicula: '1 hora',
     trailer: '3 minutos',
     fotos: 900,
@@ -301,16 +311,55 @@ export const otrosServicios = [
 
 export const adicionales = [
   {
+    id: 'etapa',
     nombre: 'Etapa adicional',
     detalle: 'Si desean capturar más momentos de su boda, pueden sumar etapas a su paquete.',
     precio: 400,
     unidad: 'por etapa',
   },
   {
+    id: 'dron',
     nombre: 'Drone',
     detalle: 'Para incorporar tomas aéreas a su historia cuando su experiencia no las incluye.',
     precio: 400,
     unidad: '',
+  },
+];
+
+const precioAdicional = (id: string) => adicionales.find((a) => a.id === id)!.precio;
+
+// ---------------------------------------------------------------------------
+// Configurador «Arma tu boda»
+// ---------------------------------------------------------------------------
+
+export const configurador = {
+  precioEtapaAdicional: precioAdicional('etapa'),
+  precioDron: precioAdicional('dron'),
+  // Si el paquete superior cuesta esta cantidad o menos que el paquete armado
+  // con etapas adicionales, se recomienda el superior. Decisión de ALTAR.
+  umbralSubirPaquete: 300,
+};
+
+// Extras que la pareja puede pedir al final. precio null = a cotizar.
+// PENDIENTE: el brochure no da precio para estos tres; pedírselo a ALTAR.
+export const extrasConfigurador: { id: string; nombre: string; detalle: string; precio: number | null }[] = [
+  {
+    id: 'segundo-fotografo',
+    nombre: 'Segundo fotógrafo',
+    detalle: 'Más ángulos y dos momentos a la vez, por ejemplo los preparativos de cada uno.',
+    precio: null,
+  },
+  {
+    id: 'videografo-adicional',
+    nombre: 'Videógrafo adicional',
+    detalle: 'Una segunda cámara de video para la ceremonia y la fiesta.',
+    precio: null,
+  },
+  {
+    id: 'photobook',
+    nombre: 'Photobook',
+    detalle: 'Sus fotos impresas en un libro.',
+    precio: null,
   },
 ];
 
