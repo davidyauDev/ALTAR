@@ -1,7 +1,9 @@
 ---
-// Configurador «Arma tu boda»: la pareja marca las partes de su boda y la web
-// recomienda una experiencia, ofrece la opción superior y suma extras.
-// Toda la lógica corre en el navegador con los datos de src/data/altar.ts.
+// Configurador «Arma tu boda» en 4 pantallas:
+//   1 · Su boda (etapas) → 2 · Detalles y extras → «Cotizar mi boda»
+//   3 · Su experiencia (propuesta y alternativa) → 4 · Enviar (nombres y envío)
+// La recomendación solo se muestra en la pantalla 3. Toda la lógica corre en el
+// navegador con los datos de src/data/altar.ts.
 import Base from '../layouts/Base.astro';
 import Foto from '../components/Foto.astro';
 import { fotos } from '../data/fotos';
@@ -39,6 +41,7 @@ const datos = {
   })),
 };
 
+const pasos = ['Su boda', 'Detalles', 'Su experiencia', 'Enviar'];
 const precioExtra = (precio: number | null) =>
   precio === null ? 'A cotizar' : MOSTRAR_PRECIOS ? soles(precio) : 'Consultar';
 const num = (i: number) => String(i + 1).padStart(2, '0');
@@ -56,14 +59,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     <div class="contenedor arma-hero__texto">
       <span class="antetitulo">Arma tu boda</span>
       <h1 id="titulo-pagina">Cuéntennos su boda, les decimos qué experiencia encaja</h1>
-      <p>
-        Marquen las partes que tendrá su día. Con eso les recomendamos una experiencia y, si quieren, una opción más completa.
-        Toma un minuto.
-      </p>
+      <p>Cuatro pasos: las partes de su día, los detalles y, al final, la experiencia que les recomendamos. Toma un minuto.</p>
     </div>
   </section>
 
-  <section class="seccion arma-seccion" aria-label="Configurador">
+  <section class="arma-seccion" aria-label="Configurador">
     <noscript>
       <div class="contenedor">
         <p class="arma-noscript">
@@ -72,8 +72,27 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       </div>
     </noscript>
 
+    <!-- Progreso: círculos unidos por una línea -->
+    <div class="contenedor">
+      <ol class="progreso" data-progreso aria-label="Pasos">
+        {
+          pasos.map((p, i) => (
+            <li class="progreso__paso" data-progreso-paso={i + 1}>
+              <button type="button" class="progreso__boton" data-ir={i + 1} disabled>
+                <span class="progreso__circulo" aria-hidden="true">
+                  <span class="progreso__numero">{i + 1}</span>
+                  <span class="progreso__check">✓</span>
+                </span>
+                <span class="progreso__texto">{p}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
     <form
-      class="contenedor arma-grid"
+      class="arma"
       data-arma
       data-canal={canal}
       data-whatsapp={contacto.whatsapp ?? ''}
@@ -81,15 +100,16 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       data-instagram={contacto.instagram ?? ''}
       novalidate
     >
-      <div class="arma-pasos">
-        <!-- 01 · Etapas -->
-        <fieldset class="paso">
-          <legend class="paso__titulo"><span class="paso__num">01</span> Las partes de su boda</legend>
-          <div class="paso__cabecera">
-            <p class="paso__ayuda">Marquen todas las que tendrá su boda. Si aún no lo saben, marquen las que más les importan.</p>
+      <!-- Pantalla 1 · Su boda -->
+      <section class="pantalla" data-pantalla="1" aria-labelledby="titulo-p1">
+        <div class="contenedor pantalla__cuerpo">
+          <header class="pantalla__cabecera">
+            <h2 id="titulo-p1" class="pantalla__titulo" tabindex="-1">Las partes de su boda</h2>
+            <p class="pantalla__ayuda">Marquen todas las que tendrá su día. Si aún no lo saben, marquen las que más les importan.</p>
             <button type="button" class="boton boton--linea boton--chico" data-todas>Marcar toda la boda</button>
-          </div>
-          <div class="opciones opciones--etapas">
+          </header>
+
+          <div class="opciones">
             {
               etapas.map((e, i) => (
                 <label class="opcion">
@@ -103,27 +123,22 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
               ))
             }
           </div>
-        </fieldset>
 
-        <!-- 02 · Detalles -->
-        <fieldset class="paso">
-          <legend class="paso__titulo"><span class="paso__num">02</span> Detalles</legend>
+          <div class="pantalla__nav">
+            <p class="pantalla__contador" data-contador aria-live="polite">Ninguna etapa marcada</p>
+            <p class="pantalla__error" role="alert" data-error-paso="1" hidden></p>
+            <button type="button" class="boton" data-siguiente="2">Siguiente</button>
+          </div>
+        </div>
+      </section>
 
-          <fieldset class="grupo">
-            <legend class="grupo__titulo">¿Quieren tomas aéreas con dron?</legend>
-            <div class="pastillas">
-              <label class="pastilla"><input type="radio" name="dron" value="no" checked /> No</label>
-              <label class="pastilla"><input type="radio" name="dron" value="si" /> Sí</label>
-            </div>
-          </fieldset>
-
-          <fieldset class="grupo">
-            <legend class="grupo__titulo">¿Cuánto dura la celebración?</legend>
-            <div class="pastillas">
-              <label class="pastilla"><input type="radio" name="dias" value="uno" checked /> Un día</label>
-              <label class="pastilla"><input type="radio" name="dias" value="varios" /> Más de un día</label>
-            </div>
-          </fieldset>
+      <!-- Pantalla 2 · Detalles -->
+      <section class="pantalla" data-pantalla="2" aria-labelledby="titulo-p2" hidden>
+        <div class="contenedor pantalla__cuerpo">
+          <header class="pantalla__cabecera">
+            <h2 id="titulo-p2" class="pantalla__titulo" tabindex="-1">Detalles de su boda</h2>
+            <p class="pantalla__ayuda">Con estos datos revisamos disponibilidad y armamos su propuesta.</p>
+          </header>
 
           <div class="campo-doble">
             <div class="campo">
@@ -135,28 +150,45 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
               <input id="lugar" name="lugar" type="text" required placeholder="Ej.: Lima" />
             </div>
           </div>
-        </fieldset>
 
-        <!-- 03 · Extras -->
-        <fieldset class="paso">
-          <legend class="paso__titulo"><span class="paso__num">03</span> Extras <span class="paso__opcional">(opcional)</span></legend>
-          <div class="opciones">
-            {
-              extrasConfigurador.map((x) => (
-                <label class="opcion">
-                  <input type="checkbox" name="extra" value={x.nombre} />
-                  <span class="opcion__nombre">
-                    {x.nombre}
-                    <span class="opcion__precio">{precioExtra(x.precio)}</span>
-                  </span>
-                  <span class="opcion__desc">{x.detalle}</span>
-                </label>
-              ))
-            }
+          <div class="grupos">
+            <fieldset class="grupo">
+              <legend class="grupo__titulo">¿Quieren tomas aéreas con dron?</legend>
+              <div class="pastillas">
+                <label class="pastilla"><input type="radio" name="dron" value="no" checked /> No</label>
+                <label class="pastilla"><input type="radio" name="dron" value="si" /> Sí</label>
+              </div>
+            </fieldset>
+
+            <fieldset class="grupo">
+              <legend class="grupo__titulo">¿Cuánto dura la celebración?</legend>
+              <div class="pastillas">
+                <label class="pastilla"><input type="radio" name="dias" value="uno" checked /> Un día</label>
+                <label class="pastilla"><input type="radio" name="dias" value="varios" /> Más de un día</label>
+              </div>
+            </fieldset>
           </div>
 
           <fieldset class="grupo">
-            <legend class="grupo__titulo">Sesiones antes del sí</legend>
+            <legend class="grupo__titulo">Extras <span class="grupo__opcional">(opcional)</span></legend>
+            <div class="opciones">
+              {
+                extrasConfigurador.map((x) => (
+                  <label class="opcion">
+                    <input type="checkbox" name="extra" value={x.nombre} />
+                    <span class="opcion__nombre">
+                      {x.nombre}
+                      <span class="opcion__precio">{precioExtra(x.precio)}</span>
+                    </span>
+                    <span class="opcion__desc">{x.detalle}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="grupo">
+            <legend class="grupo__titulo">Sesiones antes del sí <span class="grupo__opcional">(opcional)</span></legend>
             <div class="opciones opciones--sesiones">
               {
                 sesiones.map((s) => (
@@ -172,94 +204,117 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
               }
             </div>
           </fieldset>
-        </fieldset>
-      </div>
 
-      <!-- Resumen en vivo -->
-      <aside class="resumen seccion--oscura" id="resumen" aria-labelledby="titulo-resumen">
-        <!-- Fondo: la foto de la experiencia elegida, con un velo oscuro -->
-        <div class="resumen__fondos" aria-hidden="true">
+          <div class="pantalla__nav">
+            <button type="button" class="boton boton--linea" data-anterior="1">Atrás</button>
+            <p class="pantalla__error" role="alert" data-error-paso="2" hidden></p>
+            <button type="button" class="boton" data-siguiente="3">Cotizar mi boda</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pantalla 3 · Su experiencia (a todo el ancho, con la foto de la experiencia de fondo) -->
+      <section class="pantalla pantalla--resultado seccion--oscura" data-pantalla="3" aria-labelledby="titulo-p3" hidden>
+        <div class="resultado__fondos" aria-hidden="true">
           {
             experiencias.map((e) => (
-              <div class="resumen__fondo" data-fondo={e.slug}>
-                <Foto foto={e.foto} decorativa sizes="(min-width: 60rem) 40vw, 100vw" anchos={[480, 800, 1100]} />
+              <div class="resultado__fondo" data-fondo={e.slug}>
+                <Foto foto={e.foto} decorativa sizes="100vw" anchos={[800, 1200, 1600]} />
               </div>
             ))
           }
         </div>
 
-        <div class="resumen__contenido">
-        <h2 id="titulo-resumen" class="visualmente-oculto">Su recomendación</h2>
-        <p class="visualmente-oculto" aria-live="polite" data-anuncio></p>
+        <div class="contenedor pantalla__cuerpo resultado">
+          <header class="pantalla__cabecera">
+            <span class="antetitulo">Su experiencia</span>
+            <h2 id="titulo-p3" class="pantalla__titulo" tabindex="-1">Esta es la experiencia para su boda</h2>
+            <p class="pantalla__ayuda" data-respuestas></p>
+          </header>
 
-        <p class="resumen__vacio" data-vacio>Marquen al menos una parte de su boda para ver la experiencia que les recomendamos.</p>
+          <div class="propuestas" data-propuestas>
+            <article class="propuesta" data-propuesta="recomendada">
+              <div class="propuesta__cabecera">
+                <span class="antetitulo">Les recomendamos</span>
+                <label class="propuesta__elegir">
+                  <input type="radio" name="eleccion" value="recomendada" checked />
+                  <span>Elegida</span>
+                </label>
+              </div>
+              <p class="propuesta__nombre" data-rec-nombre></p>
+              <p class="propuesta__lema" data-rec-lema></p>
+              <ul class="propuesta__lista" data-rec-lista></ul>
+              <p class="propuesta__nota" data-rec-nota hidden></p>
+              <p class="propuesta__total" data-rec-total hidden></p>
+            </article>
 
-        <div data-lleno hidden>
-          <div class="eleccion">
-            <div class="eleccion__cabecera">
-              <span class="antetitulo">Les recomendamos</span>
-              <label class="eleccion__radio" data-radio-rec>
-                <input type="radio" name="eleccion" value="recomendada" checked /> <span>Elegida</span>
-              </label>
-            </div>
-            <p class="eleccion__nombre" data-rec-nombre></p>
-            <p class="eleccion__lema" data-rec-lema></p>
-            <ul class="eleccion__lista" data-rec-lista></ul>
-            <p class="eleccion__nota" data-rec-nota hidden></p>
-            <p class="eleccion__total" data-rec-total hidden></p>
+            <article class="propuesta propuesta--alt" data-propuesta="alternativa">
+              <div class="propuesta__cabecera">
+                <span class="antetitulo" data-alt-titulo>¿Quieren algo más completo?</span>
+                <label class="propuesta__elegir">
+                  <input type="radio" name="eleccion" value="alternativa" />
+                  <span>Elegir esta</span>
+                </label>
+              </div>
+              <p class="propuesta__nombre" data-alt-nombre></p>
+              <p class="propuesta__lema" data-alt-lema></p>
+              <ul class="propuesta__lista" data-alt-lista></ul>
+              <p class="propuesta__total" data-alt-total hidden></p>
+            </article>
           </div>
 
-          <div class="eleccion eleccion--alt" data-alt hidden>
-            <div class="eleccion__cabecera">
-              <span class="antetitulo" data-alt-titulo>Una experiencia más completa</span>
-              <label class="eleccion__radio">
-                <input type="radio" name="eleccion" value="alternativa" /> <span>Elegir esta</span>
-              </label>
-            </div>
-            <p class="eleccion__nombre" data-alt-nombre></p>
-            <ul class="eleccion__lista" data-alt-lista></ul>
-            <p class="eleccion__total" data-alt-total hidden></p>
+          <ul class="resultado__notas" data-notas></ul>
+
+          <div class="pantalla__nav">
+            <button type="button" class="boton boton--linea" data-anterior="2">Cambiar mis respuestas</button>
+            <button type="button" class="boton" data-siguiente="4" data-continuar>Continuar</button>
           </div>
+        </div>
+      </section>
 
-          <ul class="resumen__notas" data-notas></ul>
-          <a class="boton resumen__ir" href="#paso-consultar">Consultar con esta selección</a>
-        </div>
-        </div>
-      </aside>
+      <!-- Pantalla 4 · Enviar -->
+      <section class="pantalla" data-pantalla="4" aria-labelledby="titulo-p4" hidden>
+        <div class="contenedor pantalla__cuerpo">
+          <div class="envio seccion--oscura">
+            <div class="envio__fondo" aria-hidden="true">
+              <Foto foto={fotos.destinoCabana} decorativa sizes="(min-width: 60rem) 1200px, 100vw" anchos={[600, 900, 1300]} />
+            </div>
 
-      <!-- 04 · Consultar -->
-      <div class="paso paso--consultar seccion--oscura" id="paso-consultar" role="group" aria-labelledby="titulo-consultar">
-        <div class="consultar__fondo" aria-hidden="true">
-          <Foto foto={fotos.destinoCabana} decorativa sizes="(min-width: 60rem) 55vw, 100vw" anchos={[600, 900, 1300]} />
+            <header class="pantalla__cabecera">
+              <span class="antetitulo">Último paso</span>
+              <h2 id="titulo-p4" class="pantalla__titulo" tabindex="-1">Envíennos su selección</h2>
+            </header>
+
+            <dl class="seleccion" data-seleccion></dl>
+
+            <div class="campo">
+              <label for="nombres">Sus nombres</label>
+              <input id="nombres" name="nombres" type="text" autocomplete="name" required placeholder="Ej.: Ana y Luis" />
+            </div>
+            <div class="campo">
+              <label for="mensaje">¿Algo más que quieran contarnos? <span>(opcional)</span></label>
+              <textarea id="mensaje" name="mensaje" rows="4"></textarea>
+            </div>
+
+            <p class="formulario__error" role="alert" data-error hidden></p>
+            <p class="formulario__estado" role="status" data-estado hidden></p>
+
+            <div class="pantalla__nav">
+              <button type="button" class="boton boton--linea" data-anterior="3">Atrás</button>
+              <button class="boton" type="submit">Enviar mi selección</button>
+            </div>
+            {
+              canal === 'instagram' && (
+                <p class="pantalla__ayuda">
+                  {`Instagram no permite dejar el mensaje escrito: lo copiamos por ustedes y abrimos el chat con @${contacto.instagram}. Solo tienen que pegarlo y enviarlo.`}
+                </p>
+              )
+            }
+          </div>
         </div>
-        <p class="paso__titulo" id="titulo-consultar"><span class="paso__num">04</span> Consultar fecha</p>
-        <div class="campo">
-          <label for="nombres">Sus nombres</label>
-          <input id="nombres" name="nombres" type="text" autocomplete="name" required placeholder="Ej.: Ana y Luis" />
-        </div>
-        <div class="campo">
-          <label for="mensaje">¿Algo más que quieran contarnos? <span>(opcional)</span></label>
-          <textarea id="mensaje" name="mensaje" rows="4"></textarea>
-        </div>
-        <p class="formulario__error" role="alert" data-error hidden></p>
-        <p class="formulario__estado" role="status" data-estado hidden></p>
-        <button class="boton" type="submit">Enviar mi selección</button>
-        {
-          canal === 'instagram' && (
-            <p class="paso__ayuda">
-              {`Instagram no permite dejar el mensaje escrito: lo copiamos por ustedes y abrimos el chat con @${contacto.instagram}. Solo tienen que pegarlo y enviarlo.`}
-            </p>
-          )
-        }
-      </div>
+      </section>
     </form>
   </section>
-
-  <!-- Barra inferior en celular: muestra la recomendación y lleva al resumen -->
-  <a class="barra-arma" href="#resumen" data-barra hidden>
-    <span>Les recomendamos <strong data-barra-nombre></strong></span>
-    <span class="barra-arma__ver">Ver ↓</span>
-  </a>
 
   <script is:inline type="application/json" id="datos-arma" set:html={JSON.stringify(datos)}></script>
 </Base>
@@ -354,41 +409,63 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     const marcados = (nombre: string) =>
       [...form.querySelectorAll<HTMLInputElement>(`input[name="${nombre}"]:checked`)].map((i) => i.value);
     const valor = (nombre: string) => form.querySelector<HTMLInputElement>(`input[name="${nombre}"]:checked`)?.value ?? '';
+    const campo = (id: string) => q<HTMLInputElement>(`#${id}`).value.trim();
 
+    const pantallas = [...form.querySelectorAll<HTMLElement>('[data-pantalla]')];
     const casillasEtapa = [...form.querySelectorAll<HTMLInputElement>('input[name="etapa"]')];
     const botonTodas = q<HTMLButtonElement>('[data-todas]');
-    const anuncio = q('[data-anuncio]');
-    const barra = document.querySelector<HTMLAnchorElement>('[data-barra]');
-    const resumen = q('#resumen');
-    let ultimoAnuncio = '';
-    let resumenVisible = false;
+    const progreso = document.querySelector<HTMLElement>('[data-progreso]')!;
+    const fondos = [...form.querySelectorAll<HTMLElement>('[data-fondo]')];
+    const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
+    let actual = 1;
 
     function estado() {
       const lista = marcados('etapa');
-      const n = lista.length;
-      const dron = valor('dron') === 'si';
-      return { lista, n, dron, dias: valor('dias'), extras: marcados('extra'), sesiones: marcados('sesion') };
+      return {
+        lista,
+        n: lista.length,
+        dron: valor('dron') === 'si',
+        dias: valor('dias'),
+        extras: marcados('extra'),
+        sesiones: marcados('sesion'),
+      };
     }
 
-    const fondos = [...form.querySelectorAll<HTMLElement>('[data-fondo]')];
-    function mostrarFondo(slug: string | null) {
-      fondos.forEach((f) => f.classList.toggle('activo', f.dataset.fondo === slug));
-    }
-
-    function pintar() {
+    /** La experiencia que la pareja dejó elegida en la pantalla 3. */
+    function elegida() {
       const e = estado();
-      botonTodas.textContent = e.n === casillasEtapa.length ? 'Quitar todas' : 'Marcar toda la boda';
-      q('[data-vacio]').hidden = e.n > 0;
-      q('[data-lleno]').hidden = e.n === 0;
-      actualizarBarra(e.n);
-      if (e.n === 0) {
-        mostrarFondo(null);
-        return;
-      }
-
       const { rec, alt } = recomendar(e.n, e.dron);
-      mostrarFondo((valor('eleccion') === 'alternativa' && alt ? alt : rec).slug);
+      return valor('eleccion') === 'alternativa' && alt ? alt : rec;
+    }
+
+    // ---------------------------------------------------------------- Pantalla 1
+
+    function pintarContador() {
+      const n = estado().n;
+      q('[data-contador]').textContent =
+        n === 0 ? 'Ninguna etapa marcada' : n === casillasEtapa.length ? 'Toda la boda' : `${n} ${plural(n, 'etapa marcada', 'etapas marcadas')}`;
+      botonTodas.textContent = n === casillasEtapa.length ? 'Quitar todas' : 'Marcar toda la boda';
+    }
+
+    botonTodas.addEventListener('click', () => {
+      const todas = casillasEtapa.every((c) => c.checked);
+      casillasEtapa.forEach((c) => (c.checked = !todas));
+      pintarContador();
+    });
+
+    // ---------------------------------------------------------------- Pantalla 3
+
+    function pintarResultado() {
+      const e = estado();
+      const { rec, alt } = recomendar(e.n, e.dron);
       const totalRec = costo(rec, e.n, e.dron);
+
+      const respuestas = [
+        e.n === casillasEtapa.length ? 'toda la boda' : `${e.n} ${plural(e.n, 'etapa', 'etapas')}`,
+        e.dron ? 'tomas con dron' : '',
+        e.dias === 'varios' ? 'más de un día' : '',
+      ].filter(Boolean);
+      q('[data-respuestas]').textContent = `Según lo que marcaron: ${respuestas.join(', ')}.`;
 
       q('[data-rec-nombre]').textContent = rec.nombre;
       q('[data-rec-lema]').textContent = rec.lema;
@@ -406,16 +483,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       total.hidden = !datos.mostrarPrecios;
       total.textContent = datos.mostrarPrecios ? `Estimado: ${soles(totalRec)}` : '';
 
-      const bloqueAlt = q('[data-alt]');
-      bloqueAlt.hidden = !alt;
+      const tarjetaAlt = q('[data-propuesta="alternativa"]');
+      tarjetaAlt.hidden = !alt;
+      q('[data-propuestas]').classList.toggle('propuestas--una', !alt);
       if (alt) {
         const diferencia = costo(alt, e.n, e.dron) - totalRec;
         q('[data-alt-titulo]').textContent = datos.mostrarPrecios
           ? diferencia > 0
             ? `Por ${soles(diferencia)} más`
             : 'Por el mismo precio'
-          : 'Una experiencia más completa';
+          : '¿Quieren algo más completo?';
         q('[data-alt-nombre]').textContent = alt.nombre;
+        q('[data-alt-lema]').textContent = alt.lema;
         llenarLista(q('[data-alt-lista]'), detalle(alt, Math.min(e.n, alt.etapas), e.dron));
         const totalAlt = q('[data-alt-total]');
         totalAlt.hidden = !datos.mostrarPrecios;
@@ -423,10 +502,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       } else {
         q<HTMLInputElement>('input[name="eleccion"][value="recomendada"]').checked = true;
       }
-      q('[data-radio-rec]').hidden = !alt;
-      form.querySelectorAll<HTMLInputElement>('input[name="eleccion"]').forEach((r) => {
-        r.closest('label')!.querySelector('span')!.textContent = r.checked ? 'Elegida' : 'Elegir esta';
-      });
 
       const notas = ['La movilidad se calcula según la ubicación del evento.'];
       if (e.dias === 'varios') notas.push('Las bodas de más de un día se cotizan aparte.');
@@ -434,33 +509,176 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       if (e.sesiones.length) notas.push(`Sesiones antes del sí: ${e.sesiones.join(', ')}.`);
       llenarLista(q('[data-notas]'), notas);
 
-      const texto = `Les recomendamos ${rec.nombre}`;
-      if (texto !== ultimoAnuncio) {
-        anuncio.textContent = texto + (alt ? `. Alternativa: ${alt.nombre}.` : '.');
-        ultimoAnuncio = texto;
+      pintarEleccion();
+    }
+
+    function pintarEleccion() {
+      const p = elegida();
+      fondos.forEach((f) => f.classList.toggle('activo', f.dataset.fondo === p.slug));
+      form!.querySelectorAll<HTMLInputElement>('input[name="eleccion"]').forEach((r) => {
+        r.closest('.propuesta')!.classList.toggle('propuesta--elegida', r.checked);
+        r.closest('label')!.querySelector('span')!.textContent = r.checked ? 'Elegida' : 'Elegir esta';
+      });
+      q('[data-continuar]').textContent = `Continuar con ${p.nombre}`;
+    }
+
+    // ---------------------------------------------------------------- Pantalla 4
+
+    function descripcionElegida() {
+      const e = estado();
+      const p = elegida();
+      const extraEtapas = p.etapas >= 10 ? 0 : Math.max(0, e.n - p.etapas);
+      return (
+        p.nombre +
+        (extraEtapas ? ` + ${extraEtapas} ${plural(extraEtapas, 'etapa adicional', 'etapas adicionales')}` : '') +
+        (e.dron && !p.incluyeDron ? ' + dron' : '')
+      );
+    }
+
+    function pintarSeleccion() {
+      const e = estado();
+      const filas: [string, string][] = [
+        ['Experiencia', descripcionElegida()],
+        ['Etapas', e.n === casillasEtapa.length ? 'Toda la boda' : e.lista.join(', ')],
+        ['Fecha', fechaLegible(campo('fecha'))],
+        ['Lugar', campo('lugar')],
+      ];
+      if (e.dias === 'varios') filas.push(['Duración', 'Más de un día']);
+      if (e.extras.length) filas.push(['Extras', e.extras.join(', ')]);
+      if (e.sesiones.length) filas.push(['Sesiones', e.sesiones.join(', ')]);
+      if (datos.mostrarPrecios) filas.push(['Estimado', `${soles(costo(elegida(), e.n, e.dron))} sin movilidad`]);
+
+      q('[data-seleccion]').replaceChildren(
+        ...filas.map(([dt, dd]) => {
+          const fila = document.createElement('div');
+          fila.append(
+            Object.assign(document.createElement('dt'), { textContent: dt }),
+            Object.assign(document.createElement('dd'), { textContent: dd }),
+          );
+          return fila;
+        }),
+      );
+    }
+
+    // ---------------------------------------------------------------- Navegación
+
+    /** Devuelve el mensaje de error si la pantalla `desde` no permite avanzar. */
+    function validar(desde: number): string {
+      if (desde === 1 && estado().n === 0) return 'Marquen al menos una parte de su boda para continuar.';
+      if (desde === 2) {
+        const faltan = [!campo('fecha') && 'la fecha', !campo('lugar') && 'el lugar'].filter(Boolean);
+        if (faltan.length) return `Falta completar ${faltan.join(' y ')}.`;
       }
-      if (barra) barra.querySelector('[data-barra-nombre]')!.textContent = rec.nombre;
+      return '';
     }
 
-    function actualizarBarra(n: number) {
-      if (!barra) return;
-      const movil = matchMedia('(max-width: 59.99rem)').matches;
-      barra.hidden = !(movil && n > 0 && !resumenVisible);
+    /** Prepara el contenido de la pantalla n (síncrono, antes de mostrarla). */
+    function preparar(n: number, desde: number) {
+      if (n === 3) {
+        // Al llegar desde los detalles, la elección vuelve a la recomendada.
+        if (desde < 3) q<HTMLInputElement>('input[name="eleccion"][value="recomendada"]').checked = true;
+        pintarResultado();
+      }
+      if (n === 4) pintarSeleccion();
     }
 
-    new IntersectionObserver(([entrada]) => {
-      resumenVisible = entrada.isIntersecting;
-      actualizarBarra(estado().n);
-    }).observe(resumen);
+    /** Muestra la pantalla n y actualiza los círculos de progreso. */
+    function mostrar(n: number) {
+      pantallas.forEach((p) => (p.hidden = Number(p.dataset.pantalla) !== n));
+      progreso.querySelectorAll<HTMLElement>('[data-progreso-paso]').forEach((li) => {
+        const paso = Number(li.dataset.progresoPaso);
+        li.classList.toggle('progreso__paso--hecho', paso < n);
+        li.classList.toggle('progreso__paso--actual', paso === n);
+        const boton = li.querySelector<HTMLButtonElement>('button')!;
+        boton.disabled = paso >= n;
+        if (paso === n) boton.setAttribute('aria-current', 'step');
+        else boton.removeAttribute('aria-current');
+      });
+    }
 
-    botonTodas.addEventListener('click', () => {
-      const todas = casillasEtapa.every((c) => c.checked);
-      casillasEtapa.forEach((c) => (c.checked = !todas));
-      pintar();
+    type ConTransicion = Document & {
+      startViewTransition?: (cb: () => void) => {
+        updateCallbackDone: Promise<void>;
+        ready: Promise<void>;
+        finished: Promise<void>;
+      };
+    };
+    const ignorar = () => {};
+
+    /**
+     * Cambia de pantalla. El paso actual y el contenido se actualizan al instante;
+     * solo el cambio visible va dentro del fundido. Al terminar, la vista sube al
+     * progreso y el foco pasa al título de la pantalla nueva.
+     */
+    function irA(n: number, { historial = true } = {}) {
+      const desde = actual;
+      actual = n;
+      preparar(n, desde);
+      if (historial) history.pushState({ paso: n }, '', `#paso-${n}`);
+
+      const enfocar = () => {
+        progreso.scrollIntoView({ block: 'start', behavior: movimientoReducido.matches ? 'auto' : 'smooth' });
+        form!.querySelector<HTMLElement>(`#titulo-p${n}`)?.focus({ preventScroll: true });
+      };
+
+      const doc = document as ConTransicion;
+      if (doc.startViewTransition && !movimientoReducido.matches && document.visibilityState === 'visible') {
+        // Muestra el paso vigente al ejecutarse (no `n`): con clics rápidos nunca queda uno viejo.
+        const transicion = doc.startViewTransition(() => mostrar(actual));
+        transicion.updateCallbackDone.then(enfocar, enfocar);
+        // Si otra transición la reemplaza (clics rápidos), el navegador la cancela: es normal.
+        transicion.ready.catch(ignorar);
+        transicion.finished.catch(ignorar);
+      } else {
+        mostrar(n);
+        enfocar();
+      }
+    }
+
+    form.querySelectorAll<HTMLButtonElement>('[data-siguiente]').forEach((boton) =>
+      boton.addEventListener('click', () => {
+        const error = form.querySelector<HTMLElement>(`[data-error-paso="${actual}"]`);
+        const problema = validar(actual);
+        if (error) {
+          error.textContent = problema;
+          error.hidden = !problema;
+        }
+        if (problema) {
+          if (actual === 1) casillasEtapa[0].focus();
+          else form.querySelector<HTMLElement>(`#${!campo('fecha') ? 'fecha' : 'lugar'}`)?.focus();
+          return;
+        }
+        irA(Number(boton.dataset.siguiente));
+      }),
+    );
+
+    form.querySelectorAll<HTMLButtonElement>('[data-anterior]').forEach((boton) =>
+      boton.addEventListener('click', () => irA(Number(boton.dataset.anterior))),
+    );
+
+    progreso.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((boton) =>
+      boton.addEventListener('click', () => irA(Number(boton.dataset.ir))),
+    );
+
+    // El botón «atrás» del navegador recorre las pantallas. Si se llega a un
+    // paso sin los datos previos (por ejemplo, al recargar), se vuelve al inicio.
+    addEventListener('popstate', (evento) => {
+      const paso = Number((evento.state as { paso?: number } | null)?.paso ?? 1);
+      const valido = paso === 1 || (!validar(1) && (paso === 2 || !validar(2)));
+      irA(valido ? paso : 1, { historial: false });
     });
 
-    form.addEventListener('change', pintar);
-    matchMedia('(max-width: 59.99rem)').addEventListener('change', () => actualizarBarra(estado().n));
+    form.addEventListener('change', (evento) => {
+      const nombre = (evento.target as HTMLInputElement).name;
+      if (nombre === 'etapa') {
+        pintarContador();
+        const error = q('[data-error-paso="1"]');
+        if (estado().n > 0) error.hidden = true;
+      }
+      if (nombre === 'eleccion') pintarEleccion();
+    });
+
+    // ---------------------------------------------------------------- Envío
 
     form.addEventListener('submit', (evento) => {
       evento.preventDefault();
@@ -468,47 +686,30 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       const aviso = q('[data-estado]');
       const e = estado();
 
-      const faltan: string[] = [];
-      if (e.n === 0) faltan.push('al menos una parte de su boda');
-      for (const [id, texto] of [
-        ['fecha', 'la fecha'],
-        ['lugar', 'el lugar'],
-        ['nombres', 'sus nombres'],
-      ] as const) {
-        if (!q<HTMLInputElement>(`#${id}`).value.trim()) faltan.push(texto);
-      }
-      if (faltan.length) {
-        error.textContent = `Falta completar: ${faltan.join(', ')}.`;
+      if (!campo('nombres')) {
+        error.textContent = 'Escriban sus nombres para enviar la selección.';
         error.hidden = false;
-        (e.n === 0 ? casillasEtapa[0] : form.querySelector<HTMLElement>(':invalid'))?.focus();
+        q<HTMLInputElement>('#nombres').focus();
         return;
       }
       error.hidden = true;
 
-      const { rec, alt } = recomendar(e.n, e.dron);
-      const elegida = valor('eleccion') === 'alternativa' && alt ? alt : rec;
-      const extraEtapas = elegida.etapas >= 10 ? 0 : Math.max(0, e.n - elegida.etapas);
-      const descripcion =
-        elegida.nombre +
-        (extraEtapas ? ` + ${extraEtapas} ${plural(extraEtapas, 'etapa adicional', 'etapas adicionales')}` : '') +
-        (e.dron && !elegida.incluyeDron ? ' + dron' : '');
-
-      const datosForm = new FormData(form);
+      const p = elegida();
       const texto = [
-        `Hola, somos ${datosForm.get('nombres')}. Armamos nuestra boda en su web.`,
-        `Fecha: ${fechaLegible(String(datosForm.get('fecha')))} · Lugar: ${datosForm.get('lugar')} · ${e.dias === 'varios' ? 'Más de un día' : 'Un día'}`,
+        `Hola, somos ${campo('nombres')}. Armamos nuestra boda en su web.`,
+        `Fecha: ${fechaLegible(campo('fecha'))} · Lugar: ${campo('lugar')} · ${e.dias === 'varios' ? 'Más de un día' : 'Un día'}`,
         `Etapas (${e.n}): ${e.lista.join(', ')}.`,
         `Tomas con dron: ${e.dron ? 'sí' : 'no'}.`,
-        `Experiencia elegida: ${descripcion}.` +
-          (datos.mostrarPrecios ? ` Estimado: ${soles(costo(elegida, e.n, e.dron))} (sin movilidad).` : ''),
+        `Experiencia elegida: ${descripcionElegida()}.` +
+          (datos.mostrarPrecios ? ` Estimado: ${soles(costo(p, e.n, e.dron))} (sin movilidad).` : ''),
         e.extras.length ? `Extras: ${e.extras.join(', ')}.` : '',
         e.sesiones.length ? `Sesiones antes del sí: ${e.sesiones.join(', ')}.` : '',
-        String(datosForm.get('mensaje') ?? '').trim(),
+        String(new FormData(form).get('mensaje') ?? '').trim(),
       ]
         .filter(Boolean)
         .join('\n');
 
-      const enviado = enviarConsulta(leerDestino(form), texto, `Arma tu boda · ${fechaLegible(String(datosForm.get('fecha')))}`, (mensaje) => {
+      const enviado = enviarConsulta(leerDestino(form), texto, `Arma tu boda · ${fechaLegible(campo('fecha'))}`, (mensaje) => {
         aviso.textContent = mensaje;
         aviso.hidden = false;
       });
@@ -518,7 +719,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       }
     });
 
-    pintar();
+    // Inicio: siempre en la pantalla 1, sin pasos «fantasma» en el historial.
+    history.replaceState({ paso: 1 }, '', location.pathname + location.search);
+    actual = 1;
+    mostrar(1);
+    pintarContador();
   }
 </script>
 
@@ -529,7 +734,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     position: relative;
     display: grid;
     align-items: end;
-    min-height: min(70svh, 40rem);
+    min-height: min(56svh, 34rem);
     overflow: hidden;
   }
 
@@ -561,7 +766,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     display: grid;
     gap: 1.25rem;
     justify-items: start;
-    padding-block: clamp(7rem, 16vw, 11rem) clamp(2.5rem, 5vw, 4rem);
+    padding-block: clamp(6rem, 13vw, 9rem) clamp(2.5rem, 5vw, 3.5rem);
   }
 
   .arma-hero__texto .antetitulo {
@@ -579,149 +784,200 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .arma-seccion {
-    padding-top: clamp(3rem, 6vw, 5rem);
+    padding-bottom: var(--seccion);
   }
 
   .arma-noscript {
+    margin-top: 2rem;
     padding: 1rem 1.25rem;
     border: 1px dashed var(--marron);
   }
 
-  /* Rejilla: pasos a la izquierda, resumen fijo a la derecha ----------------- */
+  /* Progreso: círculos unidos por una línea ---------------------------------- */
 
-  .arma-grid {
+  .progreso {
+    list-style: none;
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    grid-template-areas:
-      'pasos resumen'
-      'consultar resumen';
-    gap: clamp(2.5rem, 4vw, 4rem) clamp(2rem, 4vw, 4rem);
-    align-items: start;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    padding-block: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+    counter-reset: paso;
   }
 
-  .arma-pasos {
-    grid-area: pasos;
-    display: grid;
-    gap: clamp(3rem, 6vw, 4.5rem);
-  }
-
-  .paso--consultar {
-    grid-area: consultar;
-  }
-
-  .resumen {
-    grid-area: resumen;
-    position: sticky;
-    top: calc(var(--cabecera) + 1.5rem);
-    overflow: hidden;
-  }
-
-  .resumen__contenido {
+  .progreso__paso {
     position: relative;
-    max-height: calc(100svh - var(--cabecera) - 3rem);
-    overflow: auto;
-    /* Sin anclaje: al cambiar la recomendación, el panel no se desplaza solo */
-    overflow-anchor: none;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
+    display: flex;
+    justify-content: center;
   }
 
-  /* Fotos de fondo: solo la experiencia elegida es visible */
-  .resumen__fondos,
-  .resumen__fondo,
-  .resumen__fondo :global(picture) {
-    position: absolute;
-    inset: 0;
-  }
-
-  .resumen__fondo {
-    opacity: 0;
-    transition: opacity 0.6s ease;
-  }
-
-  .resumen__fondo.activo {
-    opacity: 1;
-  }
-
-  /* Velo uniforme: incluso sobre un vestido blanco, el texto más tenue mantiene 4.5:1 */
-  .resumen__fondos::after {
+  /* Línea hacia el paso anterior */
+  .progreso__paso + .progreso__paso::before {
     content: '';
     position: absolute;
-    inset: 0;
-    background: rgb(23 24 19 / 0.78);
+    top: 1.25rem;
+    right: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--linea);
+    z-index: 0;
   }
 
-  @media (max-width: 59.99rem) {
-    .arma-grid {
-      grid-template-columns: 1fr;
-      grid-template-areas: 'pasos' 'resumen' 'consultar';
-    }
-
-    /* Sin modo fijo: relative (para las fotos de fondo) y sin el desplazamiento del sticky */
-    .resumen {
-      position: relative;
-      top: auto;
-    }
-
-    .resumen__contenido {
-      max-height: none;
-    }
+  /* Tramo pintado: el que sale de un paso completado */
+  .progreso__paso--hecho + .progreso__paso::before {
+    background: var(--marron);
   }
 
-  /* Pasos -------------------------------------------------------------------- */
-
-  fieldset {
-    margin: 0;
+  .progreso__boton {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
     padding: 0;
     border: 0;
-    min-width: 0;
+    background: none;
+    color: var(--texto-suave);
+    font: inherit;
   }
 
-  .paso {
+  .progreso__boton:disabled {
+    cursor: default;
+  }
+
+  .progreso__circulo {
     display: grid;
-    gap: 1.5rem;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--marron);
+    border-radius: 50%;
+    background: var(--marfil);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--marron);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
 
-  .paso__titulo {
-    display: flex;
-    align-items: baseline;
-    gap: 0.9rem;
-    width: 100%;
-    margin-bottom: 1.5rem;
-    padding: 0 0 1rem;
-    border-bottom: 1px solid var(--linea);
-    font-family: var(--display);
-    font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.9rem);
-    letter-spacing: 0.04em;
+  .progreso__check {
+    display: none;
+  }
+
+  .progreso__paso--actual .progreso__circulo {
+    background: var(--marron);
+    color: var(--marfil);
+    box-shadow: 0 0 0 4px rgb(117 96 75 / 0.18);
+  }
+
+  .progreso__paso--hecho .progreso__circulo {
+    background: var(--carbon);
+    border-color: var(--carbon);
+    color: var(--marfil);
+  }
+
+  .progreso__paso--hecho .progreso__numero {
+    display: none;
+  }
+
+  .progreso__paso--hecho .progreso__check {
+    display: inline;
+  }
+
+  .progreso__paso--hecho .progreso__boton:hover .progreso__circulo {
+    background: var(--marron);
+    border-color: var(--marron);
+  }
+
+  .progreso__texto {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .progreso__paso--actual .progreso__texto {
     color: var(--negro);
   }
 
-  .paso__num {
-    font-family: var(--sans);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--marron);
+  @media (max-width: 30rem) {
+    .progreso__texto {
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+    }
   }
 
-  .paso__opcional {
-    font-family: var(--sans);
-    font-size: 0.9rem;
-    letter-spacing: 0;
+  /* Pantallas ---------------------------------------------------------------- */
+
+  .pantalla[hidden] {
+    display: none;
+  }
+
+  .pantalla__cuerpo {
+    display: grid;
+    gap: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .pantalla__cabecera {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+
+  .pantalla__cabecera .antetitulo {
+    margin-bottom: -0.25rem;
+  }
+
+  .pantalla__titulo {
+    font-size: clamp(1.7rem, 1.25rem + 1.6vw, 2.5rem);
+    outline: none;
+  }
+
+  .pantalla__ayuda {
+    max-width: 56ch;
     color: var(--texto-suave);
   }
 
-  .paso__cabecera {
+  /* Barra de navegación: fija abajo mientras la pantalla está a la vista */
+  .pantalla__nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem 1.5rem;
+    gap: 0.75rem 1rem;
+    margin-inline: calc(-1 * var(--margen));
+    padding: 1rem var(--margen);
+    border-top: 1px solid var(--linea);
+    background: rgb(243 242 237 / 0.96);
+    backdrop-filter: blur(8px);
   }
 
-  .paso__ayuda {
-    max-width: 52ch;
-    font-size: 0.95rem;
-    color: var(--texto-suave);
+  .pantalla__nav .boton:last-child {
+    margin-left: auto;
+  }
+
+  .pantalla__contador {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--carbon);
+  }
+
+  .pantalla__error {
+    flex-basis: 100%;
+    order: -1;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--marron);
+    background: var(--superficie);
+    font-size: 0.92rem;
+    color: var(--carbon);
+  }
+
+  .pantalla__error[hidden] {
+    display: none;
   }
 
   .boton--chico {
@@ -730,11 +986,24 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     font-size: 0.72rem;
   }
 
+  @media (max-width: 30rem) {
+    .pantalla__nav .boton {
+      flex: 1 1 auto;
+    }
+  }
+
   /* Tarjetas para marcar ------------------------------------------------------ */
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
 
   .opciones {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
     gap: 0.75rem;
   }
 
@@ -816,7 +1085,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     font-style: italic;
   }
 
-  /* Grupos de pastillas (sí / no) -------------------------------------------- */
+  /* Grupos y pastillas (sí / no) -------------------------------------------- */
+
+  .grupos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem 3rem;
+  }
 
   .grupo {
     display: grid;
@@ -830,6 +1105,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--carbon);
+  }
+
+  .grupo__opcional {
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: none;
+    color: var(--texto-suave);
   }
 
   .pastillas {
@@ -877,8 +1159,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
   .campo-doble {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: 1.25rem;
+    max-width: 44rem;
   }
 
   .campo label {
@@ -924,215 +1207,279 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     outline-offset: 1px;
   }
 
-  /* Paso final sobre foto de fondo ------------------------------------------ */
-
-  .paso--consultar {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: clamp(1.75rem, 4vw, 2.75rem);
-  }
-
-  .consultar__fondo,
-  .consultar__fondo :global(picture) {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-  }
-
-  .consultar__fondo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgb(23 24 19 / 0.8);
-  }
-
-  .paso--consultar .paso__titulo {
-    margin-bottom: 0;
-    color: var(--marfil);
-  }
-
-  .paso--consultar .paso__num {
-    color: var(--beige);
-  }
-
-  .paso--consultar .campo label {
-    color: var(--marfil);
-  }
-
-  .paso--consultar .campo input:focus-visible,
-  .paso--consultar .campo textarea:focus-visible {
-    outline-color: var(--beige);
-  }
-
-  .paso--consultar .formulario__error,
-  .paso--consultar .formulario__estado {
-    color: var(--carbon);
-  }
-
-  .paso--consultar .boton {
-    justify-self: start;
-  }
-
   .formulario__error,
   .formulario__estado {
     padding: 0.75rem 1rem;
     border-left: 3px solid var(--marron);
     background: var(--marfil);
     font-size: 0.95rem;
+    color: var(--carbon);
     white-space: pre-line;
   }
 
-  /* Resumen oscuro --------------------------------------------------------- */
+  /* Pantalla 3: resultado a todo el ancho sobre la foto de la experiencia ---- */
 
-  .resumen__vacio {
-    font-family: var(--display);
-    font-size: 1.15rem;
-    line-height: 1.45;
+  .pantalla--resultado {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(3rem, 6vw, 5rem) 0;
+  }
+
+  .resultado__fondos,
+  .resultado__fondo,
+  .resultado__fondo :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .resultado__fondos {
+    z-index: -1;
+  }
+
+  .resultado__fondo {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .resultado__fondo.activo {
+    opacity: 1;
+  }
+
+  /* Velo: el texto más tenue mantiene 4.5:1 incluso sobre un vestido blanco */
+  .resultado__fondos::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(23 24 19 / 0.78);
+  }
+
+  .resultado .pantalla__titulo {
     color: var(--marfil);
   }
 
-  [data-lleno] {
+  .propuestas {
     display: grid;
-    gap: 1.75rem;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: start;
   }
 
-  [data-lleno][hidden] {
+  .propuestas--una {
+    grid-template-columns: minmax(0, 40rem);
+  }
+
+  .propuesta {
+    display: grid;
+    gap: 0.65rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 1px solid var(--linea);
+    background: rgb(23 24 19 / 0.45);
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .propuesta[hidden] {
     display: none;
   }
 
-  .eleccion {
-    display: grid;
-    gap: 0.6rem;
+  .propuesta--elegida {
+    border-color: var(--beige);
+    box-shadow: inset 0 0 0 1px var(--beige);
   }
 
-  .eleccion--alt {
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--linea);
-  }
-
-  .eleccion--alt[hidden] {
-    display: none;
-  }
-
-  .eleccion__cabecera {
+  .propuesta__cabecera {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
   }
 
-  .eleccion__cabecera .antetitulo {
+  .propuesta__cabecera .antetitulo {
     margin-bottom: 0;
   }
 
-  .eleccion__radio {
+  .propuesta__elegir {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
     min-height: 2.75rem;
-    font-size: 0.82rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--linea);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--beige);
   }
 
-  .eleccion__radio[hidden] {
-    display: none;
+  .propuesta--elegida .propuesta__elegir {
+    border-color: var(--beige);
+    background: var(--beige);
+    color: var(--negro);
   }
 
-  .eleccion__radio input {
-    accent-color: var(--beige);
+  .propuesta__elegir input {
     margin: 0;
+    accent-color: var(--negro);
   }
 
-  .eleccion__nombre {
+  .propuesta__elegir:has(input:focus-visible) {
+    outline: 2px solid var(--beige);
+    outline-offset: 2px;
+  }
+
+  .propuesta__nombre {
     font-family: var(--display);
-    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
-    line-height: 1.15;
+    font-size: clamp(1.8rem, 1.35rem + 1.6vw, 2.6rem);
+    line-height: 1.1;
     letter-spacing: 0.03em;
     color: var(--marfil);
   }
 
-  .eleccion--alt .eleccion__nombre {
-    font-size: 1.35rem;
+  .propuesta--alt .propuesta__nombre {
+    font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
   }
 
-  .eleccion__lema {
+  .propuesta__lema {
     font-style: italic;
     color: var(--texto-suave);
   }
 
-  .eleccion__lista,
-  .resumen__notas {
+  .propuesta__lista,
+  .resultado__notas {
     list-style: none;
     display: grid;
     gap: 0.35rem;
     font-size: 0.95rem;
   }
 
-  .eleccion__lista :global(li)::before {
+  .propuesta__lista {
+    margin-top: 0.35rem;
+  }
+
+  .propuesta__lista :global(li)::before {
     content: '— ';
     color: var(--beige);
   }
 
-  .eleccion__nota {
+  .propuesta__nota {
     font-size: 0.9rem;
     color: var(--beige);
   }
 
-  .eleccion__total {
+  .propuesta__total {
     font-family: var(--display);
     font-size: 1.4rem;
     color: var(--marfil);
   }
 
-  .resumen__notas {
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--linea);
-    font-size: 0.85rem;
+  .resultado__notas {
+    font-size: 0.88rem;
     color: var(--texto-suave);
   }
 
-  .resumen__ir {
-    justify-self: stretch;
+  .resultado .pantalla__nav {
+    margin-top: 0.5rem;
+    border-top-color: var(--linea);
+    background: rgb(23 24 19 / 0.92);
   }
 
-  /* Barra inferior en celular ---------------------------------------------- */
-
-  .barra-arma {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 3.5rem;
-    padding: 0.75rem var(--margen);
-    background: var(--carbon);
-    color: var(--beige);
-    font-size: 0.9rem;
-    text-decoration: none;
-    box-shadow: 0 -6px 20px rgb(23 24 19 / 0.25);
+  @media (max-width: 52rem) {
+    .propuestas {
+      grid-template-columns: 1fr;
+    }
   }
 
-  .barra-arma[hidden] {
-    display: none;
+  /* Pantalla 4: envío sobre foto de fondo ----------------------------------- */
+
+  .envio {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.75rem, 4vw, 3rem) 0;
   }
 
-  .barra-arma strong {
-    font-family: var(--display);
-    font-weight: 400;
+  .envio__fondo,
+  .envio__fondo :global(picture) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .envio__fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(23 24 19 / 0.8);
+  }
+
+  .envio .pantalla__titulo {
     color: var(--marfil);
   }
 
-  .barra-arma__ver {
+  .envio .campo label {
+    color: var(--marfil);
+  }
+
+  .envio .campo input:focus-visible,
+  .envio .campo textarea:focus-visible {
+    outline-color: var(--beige);
+  }
+
+  .envio .pantalla__nav {
+    margin-inline: calc(-1 * clamp(1.75rem, 4vw, 3rem));
+    padding-inline: clamp(1.75rem, 4vw, 3rem);
+    border-top-color: var(--linea);
+    background: rgb(23 24 19 / 0.92);
+  }
+
+  .envio > .pantalla__ayuda {
+    padding-bottom: clamp(1.75rem, 4vw, 3rem);
+    font-size: 0.88rem;
+  }
+
+  .seleccion {
+    display: grid;
+    margin: 0;
+    max-width: 44rem;
+  }
+
+  .seleccion :global(div) {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--linea);
+    font-size: 0.95rem;
+  }
+
+  .seleccion :global(div:first-child) {
+    border-top: 1px solid var(--linea);
+  }
+
+  .seleccion :global(dt) {
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    white-space: nowrap;
+    color: var(--beige);
+    padding-top: 0.2rem;
+  }
+
+  .seleccion :global(dd) {
+    margin: 0;
+    color: var(--marfil);
+  }
+
+  @media (max-width: 30rem) {
+    .seleccion :global(div) {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
   }
 </style>
