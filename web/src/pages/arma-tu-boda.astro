@@ -26,6 +26,7 @@ const datos = {
   precioEtapa: configurador.precioEtapaAdicional,
   precioDron: configurador.precioDron,
   umbral: configurador.umbralSubirPaquete,
+  maxQuitar: configurador.maxEtapasAQuitar,
   paquetes: experiencias.map((e) => ({
     slug: e.slug,
     nombre: e.nombre,
@@ -264,9 +265,75 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
             </article>
           </div>
 
+          <!-- Más opciones, si ninguna de las dos convence -->
+          <div class="mas-opciones">
+            <button
+              type="button"
+              class="mas-opciones__boton"
+              aria-expanded="false"
+              aria-controls="panel-mas-opciones"
+              data-mas-opciones
+            >
+              ¿Ninguna les convence? Ver más opciones
+            </button>
+
+            <div class="mas-opciones__panel" id="panel-mas-opciones" hidden data-panel-mas>
+              <div class="mas-opciones__rejilla">
+                <!-- Opción más sencilla / económica -->
+                <article class="propuesta propuesta--opcion" data-propuesta="economica" data-economica>
+                  <div class="propuesta__cabecera">
+                    <span class="antetitulo" data-eco-titulo>Una opción más sencilla</span>
+                    <label class="propuesta__elegir">
+                      <input type="radio" name="eleccion" value="economica" />
+                      <span>Elegir esta</span>
+                    </label>
+                  </div>
+                  <p class="propuesta__nombre" data-eco-nombre></p>
+                  <p class="propuesta__lema" data-eco-explica></p>
+                  <fieldset class="conservar" data-eco-conservar>
+                    <legend class="visualmente-oculto">Etapas que conservan</legend>
+                    <div class="conservar__lista" data-eco-etapas></div>
+                    <p class="conservar__contador" data-eco-contador aria-live="polite"></p>
+                  </fieldset>
+                  <ul class="propuesta__lista" data-eco-lista></ul>
+                  <p class="propuesta__total" data-eco-total hidden></p>
+                </article>
+
+                <!-- Ajustes rápidos -->
+                <article class="propuesta propuesta--opcion" data-ajustes>
+                  <span class="antetitulo">Ajustes rápidos</span>
+                  <p class="propuesta__nombre propuesta__nombre--chico">Cambien un detalle</p>
+                  <p class="propuesta__lema">Recalculamos la recomendación al momento.</p>
+                  <button type="button" class="ajuste" aria-pressed="false" data-ajuste-dron>
+                    <span class="ajuste__estado" aria-hidden="true"></span>
+                    <span data-ajuste-dron-texto>Con tomas aéreas con dron</span>
+                  </button>
+                  <ul class="sugerencias" data-sugerencias></ul>
+                  <button type="button" class="ajuste ajuste--enlace" data-ajustar-etapas>Cambiar las etapas de mi boda</button>
+                </article>
+
+                <!-- Propuesta a medida -->
+                <article class="propuesta propuesta--opcion" data-propuesta="medida">
+                  <div class="propuesta__cabecera">
+                    <span class="antetitulo">Propuesta a medida</span>
+                    <label class="propuesta__elegir">
+                      <input type="radio" name="eleccion" value="medida" />
+                      <span>Elegir esta</span>
+                    </label>
+                  </div>
+                  <p class="propuesta__nombre propuesta__nombre--chico">Hecha para su boda</p>
+                  <p class="propuesta__lema">
+                    ¿Ninguna encaja? Envíennos lo que marcaron y ALTAR les prepara una propuesta pensada solo para ustedes.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </div>
+
           <ul class="resultado__notas" data-notas></ul>
 
           <div class="pantalla__nav">
+            <p class="pantalla__error" role="alert" data-error-paso="3" hidden></p>
             <button type="button" class="boton boton--linea" data-anterior="2">Cambiar mis respuestas</button>
             <button type="button" class="boton" data-siguiente="4" data-continuar>Continuar</button>
           </div>
@@ -342,6 +409,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     precioEtapa: number;
     precioDron: number;
     umbral: number;
+    maxQuitar: number;
     paquetes: Paquete[];
   }
 
@@ -432,11 +500,72 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       };
     }
 
-    /** La experiencia que la pareja dejó elegida en la pantalla 3. */
-    function elegida() {
+    /**
+     * Opción más económica a partir de lo marcado, o null si no hay una razonable:
+     * - Si se subió de paquete por la diferencia de precio, el paquete armado con
+     *   etapas adicionales (conserva todas las etapas).
+     * - Si la recomendada lleva etapas adicionales, el mismo paquete sin ellas.
+     * - Si la recomendada encaja justo, el paquete anterior.
+     * En los dos últimos casos solo si hay que dejar fuera entre 1 y `maxQuitar` etapas.
+     */
+    function opcionEconomica(n: number, dron: boolean) {
+      const { rec } = recomendar(n, dron);
+      const base = [...paquetes].reverse().find((p) => p.etapas <= n) ?? paquetes[0];
+      if (rec !== base && costo(base, n, dron) < costo(rec, n, dron)) {
+        return { paquete: base, conservar: n, todas: true };
+      }
+      const destino = n > rec.etapas ? rec : paquetes[paquetes.indexOf(rec) - 1];
+      if (!destino) return null;
+      const quitar = n - destino.etapas;
+      if (quitar < 1 || quitar > datos.maxQuitar) return null;
+      return { paquete: destino, conservar: destino.etapas, todas: false };
+    }
+
+    /** Nombre del paquete con sus etapas adicionales y el dron, si los lleva. */
+    function conAgregados(p: Paquete, n: number, dron: boolean) {
+      const k = p.etapas >= 10 ? 0 : Math.max(0, n - p.etapas);
+      return (
+        p.nombre +
+        (k ? ` + ${k} ${plural(k, 'etapa adicional', 'etapas adicionales')}` : '') +
+        (dron && !p.incluyeDron ? ' + dron' : '')
+      );
+    }
+
+    /** Lo que la pareja dejó elegido en la pantalla 3, con todo lo necesario para el envío. */
+    function eleccionActual() {
       const e = estado();
       const { rec, alt } = recomendar(e.n, e.dron);
-      return valor('eleccion') === 'alternativa' && alt ? alt : rec;
+      const tipo = valor('eleccion');
+      const recomendada = {
+        tipo: 'recomendada',
+        paquete: rec,
+        descripcion: conAgregados(rec, e.n, e.dron),
+        etapas: e.lista,
+        fuera: [] as string[],
+        costo: costo(rec, e.n, e.dron) as number | null,
+      };
+
+      if (tipo === 'alternativa' && alt) {
+        return { ...recomendada, tipo, paquete: alt, descripcion: conAgregados(alt, e.n, e.dron), costo: costo(alt, e.n, e.dron) };
+      }
+      if (tipo === 'economica') {
+        const eco = opcionEconomica(e.n, e.dron);
+        if (eco) {
+          const conservadas = eco.todas ? e.lista : marcados('eco-etapa');
+          return {
+            tipo,
+            paquete: eco.paquete,
+            descripcion: conAgregados(eco.paquete, conservadas.length, e.dron),
+            etapas: conservadas,
+            fuera: e.lista.filter((x) => !conservadas.includes(x)),
+            costo: costo(eco.paquete, conservadas.length, e.dron),
+          };
+        }
+      }
+      if (tipo === 'medida') {
+        return { ...recomendada, tipo, descripcion: 'Propuesta a medida', costo: null };
+      }
+      return recomendada;
     }
 
     // ---------------------------------------------------------------- Pantalla 1
@@ -500,9 +629,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         const totalAlt = q('[data-alt-total]');
         totalAlt.hidden = !datos.mostrarPrecios;
         totalAlt.textContent = datos.mostrarPrecios ? `Estimado: ${soles(costo(alt, e.n, e.dron))}` : '';
-      } else {
+      } else if (valor('eleccion') === 'alternativa') {
         q<HTMLInputElement>('input[name="eleccion"][value="recomendada"]').checked = true;
       }
+
+      pintarMasOpciones();
 
       const notas = ['La movilidad se calcula según la ubicación del evento.'];
       if (e.dias === 'varios') notas.push('Las bodas de más de un día se cotizan aparte.');
@@ -513,41 +644,133 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       pintarEleccion();
     }
 
+    // Más opciones -------------------------------------------------------------
+
+    const panelMas = q('[data-panel-mas]');
+    const botonMas = q<HTMLButtonElement>('[data-mas-opciones]');
+    let conservadas: string[] = [];
+
+    function abrirMasOpciones(abrir: boolean) {
+      panelMas.hidden = !abrir;
+      botonMas.setAttribute('aria-expanded', String(abrir));
+      botonMas.textContent = abrir ? 'Ocultar más opciones' : '¿Ninguna les convence? Ver más opciones';
+    }
+
+    function pintarContadorConservar(max: number, aviso = '') {
+      const n = marcados('eco-etapa').length;
+      q('[data-eco-contador]').textContent = aviso || `${n} de ${max} ${plural(max, 'etapa elegida', 'etapas elegidas')}`;
+    }
+
+    function pintarMasOpciones() {
+      const e = estado();
+      const { rec } = recomendar(e.n, e.dron);
+      const eco = opcionEconomica(e.n, e.dron);
+
+      // 1 · Opción más sencilla
+      const tarjeta = q('[data-economica]');
+      tarjeta.hidden = !eco;
+      if (!eco && valor('eleccion') === 'economica') {
+        q<HTMLInputElement>('input[name="eleccion"][value="recomendada"]').checked = true;
+      }
+      if (eco) {
+        const conservarN = eco.todas ? e.n : eco.conservar;
+        if (!eco.todas && (conservadas.length > eco.conservar || conservadas.some((x) => !e.lista.includes(x)) || !conservadas.length)) {
+          conservadas = e.lista.slice(0, eco.conservar);
+        }
+        const ahorro = costo(rec, e.n, e.dron) - costo(eco.paquete, conservarN, e.dron);
+        q('[data-eco-titulo]').textContent =
+          datos.mostrarPrecios && ahorro > 0 ? `Ahorran ${soles(ahorro)}` : 'Una opción más sencilla';
+        q('[data-eco-nombre]').textContent = eco.paquete.nombre;
+        q('[data-eco-explica]').textContent = eco.todas
+          ? `Mantiene sus ${e.n} etapas con una experiencia más sencilla.`
+          : `Cubre ${eco.conservar} de sus ${e.n} etapas: elijan cuáles conservar.`;
+
+        const conservar = q('[data-eco-conservar]');
+        conservar.hidden = eco.todas;
+        if (!eco.todas) {
+          q('[data-eco-etapas]').replaceChildren(
+            ...e.lista.map((nombre) => {
+              const etiqueta = document.createElement('label');
+              etiqueta.className = 'conservar__opcion';
+              const casilla = Object.assign(document.createElement('input'), {
+                type: 'checkbox',
+                name: 'eco-etapa',
+                value: nombre,
+                checked: conservadas.includes(nombre),
+              });
+              etiqueta.append(casilla, Object.assign(document.createElement('span'), { textContent: nombre }));
+              return etiqueta;
+            }),
+          );
+          pintarContadorConservar(eco.conservar);
+        }
+        llenarLista(q('[data-eco-lista]'), detalle(eco.paquete, eco.todas ? e.n : eco.paquete.etapas, e.dron));
+        const total = q('[data-eco-total]');
+        total.hidden = !datos.mostrarPrecios;
+        total.textContent = datos.mostrarPrecios ? `Estimado: ${soles(costo(eco.paquete, conservarN, e.dron))}` : '';
+      }
+
+      // 2 · Ajustes rápidos
+      const botonDron = q('[data-ajuste-dron]');
+      botonDron.setAttribute('aria-pressed', String(e.dron));
+      q('[data-ajuste-dron-texto]').textContent = e.dron ? 'Con tomas aéreas con dron' : 'Sin tomas aéreas con dron';
+
+      const sugerencias: string[] = [];
+      if (e.n > 1) {
+        const menos = recomendar(e.n - 1, e.dron).rec;
+        if (menos !== rec) sugerencias.push(`Con 1 etapa menos, les recomendaríamos ${menos.nombre}.`);
+      }
+      if (e.n < casillasEtapa.length) {
+        const mas = recomendar(e.n + 1, e.dron).rec;
+        if (mas !== rec) sugerencias.push(`Con 1 etapa más, les recomendaríamos ${mas.nombre}.`);
+      }
+      const otroDron = recomendar(e.n, !e.dron).rec;
+      if (otroDron !== rec) sugerencias.push(`${e.dron ? 'Sin' : 'Con'} dron, les recomendaríamos ${otroDron.nombre}.`);
+      if (!sugerencias.length) sugerencias.push('Sumar o quitar una etapa no cambia la experiencia recomendada.');
+      llenarLista(q('[data-sugerencias]'), sugerencias);
+    }
+
+    botonMas.addEventListener('click', () => {
+      const abrir = panelMas.hidden;
+      abrirMasOpciones(abrir);
+      if (abrir) panelMas.scrollIntoView({ block: 'nearest', behavior: movimientoReducido.matches ? 'auto' : 'smooth' });
+    });
+
+    q('[data-ajuste-dron]').addEventListener('click', () => {
+      const conDron = valor('dron') !== 'si';
+      q<HTMLInputElement>(`input[name="dron"][value="${conDron ? 'si' : 'no'}"]`).checked = true;
+      pintarResultado();
+    });
+
+    q('[data-ajustar-etapas]').addEventListener('click', () => irA(1));
+
     function pintarEleccion() {
-      const p = elegida();
-      fondos.forEach((f) => f.classList.toggle('activo', f.dataset.fondo === p.slug));
+      const el = eleccionActual();
+      fondos.forEach((f) => f.classList.toggle('activo', f.dataset.fondo === el.paquete.slug));
       form!.querySelectorAll<HTMLInputElement>('input[name="eleccion"]').forEach((r) => {
         r.closest('.propuesta')!.classList.toggle('propuesta--elegida', r.checked);
         r.closest('label')!.querySelector('span')!.textContent = r.checked ? 'Elegida' : 'Elegir esta';
       });
-      q('[data-continuar]').textContent = `Continuar con ${p.nombre}`;
+      q('[data-continuar]').textContent =
+        el.tipo === 'medida' ? 'Continuar con la propuesta a medida' : `Continuar con ${el.paquete.nombre}`;
     }
 
     // ---------------------------------------------------------------- Pantalla 4
 
-    function descripcionElegida() {
-      const e = estado();
-      const p = elegida();
-      const extraEtapas = p.etapas >= 10 ? 0 : Math.max(0, e.n - p.etapas);
-      return (
-        p.nombre +
-        (extraEtapas ? ` + ${extraEtapas} ${plural(extraEtapas, 'etapa adicional', 'etapas adicionales')}` : '') +
-        (e.dron && !p.incluyeDron ? ' + dron' : '')
-      );
-    }
-
     function pintarSeleccion() {
       const e = estado();
+      const el = eleccionActual();
       const filas: [string, string][] = [
-        ['Experiencia', descripcionElegida()],
-        ['Etapas', e.n === casillasEtapa.length ? 'Toda la boda' : e.lista.join(', ')],
-        ['Fecha', fechaLegible(campo('fecha'))],
-        ['Lugar', campo('lugar')],
+        ['Experiencia', el.descripcion],
+        ['Etapas', el.etapas.length === casillasEtapa.length ? 'Toda la boda' : el.etapas.join(', ')],
       ];
+      if (el.fuera.length) filas.push(['Sin', el.fuera.join(', ')]);
+      if (el.tipo === 'medida') filas.push(['Nota', 'ALTAR les preparará una propuesta pensada para su boda.']);
+      filas.push(['Fecha', fechaLegible(campo('fecha'))], ['Lugar', campo('lugar')]);
       if (e.dias === 'varios') filas.push(['Duración', 'Más de un día']);
       if (e.extras.length) filas.push(['Extras', e.extras.join(', ')]);
       if (e.sesiones.length) filas.push(['Sesiones', e.sesiones.join(', ')]);
-      if (datos.mostrarPrecios) filas.push(['Estimado', `${soles(costo(elegida(), e.n, e.dron))} sin movilidad`]);
+      if (datos.mostrarPrecios && el.costo !== null) filas.push(['Estimado', `${soles(el.costo)} sin movilidad`]);
 
       q('[data-seleccion]').replaceChildren(
         ...filas.map(([dt, dd]) => {
@@ -570,14 +793,22 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         const faltan = [!campo('fecha') && 'la fecha', !campo('lugar') && 'el lugar'].filter(Boolean);
         if (faltan.length) return `Falta completar ${faltan.join(' y ')}.`;
       }
+      if (desde === 3 && eleccionActual().etapas.length === 0) {
+        return 'Elijan al menos una etapa para conservar.';
+      }
       return '';
     }
 
     /** Prepara el contenido de la pantalla n (síncrono, antes de mostrarla). */
     function preparar(n: number, desde: number) {
       if (n === 3) {
-        // Al llegar desde los detalles, la elección vuelve a la recomendada.
-        if (desde < 3) q<HTMLInputElement>('input[name="eleccion"][value="recomendada"]').checked = true;
+        // Al llegar desde los detalles, todo vuelve a empezar: la recomendada elegida,
+        // el panel de más opciones cerrado y sin etapas conservadas de antes.
+        if (desde < 3) {
+          q<HTMLInputElement>('input[name="eleccion"][value="recomendada"]').checked = true;
+          abrirMasOpciones(false);
+          conservadas = [];
+        }
         pintarResultado();
       }
       if (n === 4) pintarSeleccion();
@@ -659,6 +890,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         }
         if (problema) {
           if (actual === 1) casillasEtapa[0].focus();
+          else if (actual === 3) form.querySelector<HTMLElement>('input[name="eco-etapa"]')?.focus();
           else form.querySelector<HTMLElement>(`#${!campo('fecha') ? 'fecha-boton' : 'lugar'}`)?.focus();
           return;
         }
@@ -690,6 +922,22 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         if (estado().n > 0) error.hidden = true;
       }
       if (nombre === 'eleccion') pintarEleccion();
+      if (nombre === 'eco-etapa') {
+        const casilla = evento.target as HTMLInputElement;
+        const eco = opcionEconomica(estado().n, estado().dron);
+        const max = eco?.conservar ?? 0;
+        if (casilla.checked && marcados('eco-etapa').length > max) {
+          casilla.checked = false;
+          pintarContadorConservar(max, `Pueden conservar hasta ${max} etapas: desmarquen otra primero.`);
+        } else {
+          conservadas = marcados('eco-etapa');
+          pintarContadorConservar(max);
+        }
+        // Tocar las etapas de esta opción la deja elegida.
+        q<HTMLInputElement>('input[name="eleccion"][value="economica"]').checked = true;
+        q('[data-error-paso="3"]').hidden = true;
+        pintarEleccion();
+      }
       if ((nombre === 'fecha' || nombre === 'lugar') && !validar(2)) q('[data-error-paso="2"]').hidden = true;
     });
 
@@ -709,14 +957,19 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       }
       error.hidden = true;
 
-      const p = elegida();
+      const el = eleccionActual();
+      const { rec } = recomendar(e.n, e.dron);
       const texto = [
         `Hola, somos ${campo('nombres')}. Armamos nuestra boda en su web.`,
         `Fecha: ${fechaLegible(campo('fecha'))} · Lugar: ${campo('lugar')} · ${e.dias === 'varios' ? 'Más de un día' : 'Un día'}`,
-        `Etapas (${e.n}): ${e.lista.join(', ')}.`,
+        `Etapas (${el.etapas.length}): ${el.etapas.join(', ')}.`,
+        el.fuera.length ? `Dejamos fuera: ${el.fuera.join(', ')}.` : '',
         `Tomas con dron: ${e.dron ? 'sí' : 'no'}.`,
-        `Experiencia elegida: ${descripcionElegida()}.` +
-          (datos.mostrarPrecios ? ` Estimado: ${soles(costo(p, e.n, e.dron))} (sin movilidad).` : ''),
+        el.tipo === 'medida'
+          ? 'Ninguna de las opciones nos convenció: queremos una propuesta a medida.'
+          : `Experiencia elegida: ${el.descripcion}.` +
+            (datos.mostrarPrecios && el.costo !== null ? ` Estimado: ${soles(el.costo)} (sin movilidad).` : ''),
+        el.tipo !== 'recomendada' ? `La web nos recomendó: ${conAgregados(rec, e.n, e.dron)}.` : '',
         e.extras.length ? `Extras: ${e.extras.join(', ')}.` : '',
         e.sesiones.length ? `Sesiones antes del sí: ${e.sesiones.join(', ')}.` : '',
         String(new FormData(form).get('mensaje') ?? '').trim(),
@@ -1406,6 +1659,191 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     .propuestas {
       grid-template-columns: 1fr;
     }
+  }
+
+  /* Más opciones ----------------------------------------------------------- */
+
+  .mas-opciones {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .mas-opciones__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--beige);
+    background: none;
+    color: var(--beige);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .mas-opciones__boton::after {
+    content: '↓';
+    font-weight: 400;
+    transition: transform 0.25s ease;
+  }
+
+  .mas-opciones__boton[aria-expanded='true']::after {
+    transform: rotate(180deg);
+  }
+
+  .mas-opciones__boton:hover {
+    color: var(--marfil);
+    border-color: var(--marfil);
+  }
+
+  .mas-opciones__boton:focus-visible {
+    outline: 2px solid var(--beige);
+    outline-offset: 4px;
+  }
+
+  .mas-opciones__panel {
+    width: 100%;
+  }
+
+  .mas-opciones__panel[hidden] {
+    display: none;
+  }
+
+  .mas-opciones__rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    align-items: start;
+  }
+
+  .propuesta__nombre--chico {
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem);
+  }
+
+  /* Etapas a conservar: pastillas que se rellenan al marcarlas */
+  .conservar {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+  }
+
+  .conservar[hidden] {
+    display: none;
+  }
+
+  .conservar__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .conservar__lista :global(.conservar__opcion) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--linea);
+    font-size: 0.86rem;
+    color: var(--beige);
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .conservar__lista :global(.conservar__opcion:has(input:checked)) {
+    border-color: var(--beige);
+    background: rgb(214 201 182 / 0.16);
+    color: var(--marfil);
+  }
+
+  .conservar__lista :global(.conservar__opcion:has(input:focus-visible)) {
+    outline: 2px solid var(--beige);
+    outline-offset: 2px;
+  }
+
+  .conservar__lista :global(input) {
+    margin: 0;
+    accent-color: var(--beige);
+  }
+
+  .conservar__contador {
+    font-size: 0.82rem;
+    color: var(--texto-suave);
+  }
+
+  /* Ajustes rápidos */
+  .ajuste {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--beige);
+    background: transparent;
+    color: var(--beige);
+    font: inherit;
+    font-size: 0.92rem;
+    text-align: left;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .propuesta--opcion .ajuste {
+    justify-self: start;
+  }
+
+  .ajuste__estado {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .ajuste[aria-pressed='true'] {
+    background: var(--beige);
+    color: var(--negro);
+  }
+
+  .ajuste[aria-pressed='true'] .ajuste__estado {
+    background: currentColor;
+  }
+
+  .ajuste:focus-visible {
+    outline: 2px solid var(--beige);
+    outline-offset: 2px;
+  }
+
+  .ajuste--enlace {
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    min-height: 2.5rem;
+    font-size: 0.85rem;
+  }
+
+  .ajuste--enlace:hover {
+    color: var(--marfil);
+  }
+
+  .sugerencias {
+    list-style: none;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+  }
+
+  .sugerencias :global(li)::before {
+    content: '→ ';
+    color: var(--beige);
   }
 
   /* Pantalla 4: envío sobre foto de fondo ----------------------------------- */

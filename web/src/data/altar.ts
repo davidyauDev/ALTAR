@@ -338,6 +338,9 @@ export const configurador = {
   // Si el paquete superior cuesta esta cantidad o menos que el paquete armado
   // con etapas adicionales, se recomienda el superior. Decisión de ALTAR.
   umbralSubirPaquete: 300,
+  // «Ver más opciones»: la opción más económica solo se ofrece si obliga a dejar
+  // fuera como mucho esta cantidad de etapas. Más que eso cambiaría demasiado su boda.
+  maxEtapasAQuitar: 2,
 };
 
 // Extras que la pareja puede pedir al final. precio null = a cotizar.
