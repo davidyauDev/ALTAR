@@ -75,7 +75,7 @@ export const contacto: {
   correo: string | null;
   instagram: string | null;
 } = {
-  whatsapp: null,
+  whatsapp: '51915141721', // +51 915 141 721, confirmado por el propietario
   correo: null,
   instagram: 'altarwedding',
 };

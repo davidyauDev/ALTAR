@@ -6,6 +6,7 @@ import '@fontsource/pt-sans/latin-700.css';
 import '@fontsource/pt-sans/latin-400-italic.css';
 import '../styles/global.css';
 
+import BotonWhatsapp from '../components/BotonWhatsapp.astro';
 import logoCarbon from '../assets/marca/logo-carbon.png';
 import logoMarfil from '../assets/marca/logo-marfil.png';
 import { INDEXAR, VISTA_PREVIA, contacto, marca, servicios, urlInstagram } from '../data/altar';
@@ -161,6 +162,8 @@ const anio = new Date().getFullYear();
         <p>© {anio} {marca.nombre} · {marca.servicio}</p>
       </div>
     </footer>
+
+    <BotonWhatsapp />
 
     <script>
       // Menú móvil: sin JavaScript la navegación queda siempre visible.
