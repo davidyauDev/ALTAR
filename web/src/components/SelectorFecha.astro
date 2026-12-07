@@ -1,0 +1,483 @@
+---
+// Selector de fecha con el estilo de ALTAR, en lugar del calendario nativo.
+// - El valor viaja en un <input type="hidden" id={id} name={name}> en formato
+//   AAAA-MM-DD, igual que un input date: el resto del código no cambia.
+// - El botón visible tiene id `${id}-boton`: úsalo en el <label for>.
+// - Semana de lunes a domingo, en español, sin fechas anteriores a hoy.
+// - Teclado: flechas (día / semana), Inicio y Fin (semana), RePág y AvPág
+//   (mes; con Mayús, año), Intro para elegir, Esc para cerrar.
+
+interface Props {
+  id: string;
+  name: string;
+  /** Texto del botón mientras no hay fecha. */
+  placeholder?: string;
+  /** Nombre accesible del calendario. */
+  titulo?: string;
+}
+
+const { id, name, placeholder = 'Elijan la fecha', titulo = 'Elegir fecha' } = Astro.props;
+const dias = [
+  ['lu', 'lunes'],
+  ['ma', 'martes'],
+  ['mi', 'miércoles'],
+  ['ju', 'jueves'],
+  ['vi', 'viernes'],
+  ['sá', 'sábado'],
+  ['do', 'domingo'],
+];
+---
+
+<div class="selector-fecha" data-selector-fecha>
+  <input type="hidden" id={id} name={name} data-valor />
+
+  <button
+    type="button"
+    class="selector-fecha__disparador"
+    id={`${id}-boton`}
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls={`${id}-calendario`}
+    aria-describedby={`${id}-texto`}
+    data-disparador
+  >
+    <span class="selector-fecha__texto" id={`${id}-texto`} data-texto>{placeholder}</span>
+    <svg class="selector-fecha__icono" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"></rect>
+      <path d="M3.5 9.5h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <div class="calendario" id={`${id}-calendario`} role="dialog" aria-label={titulo} hidden data-calendario>
+    <div class="calendario__cabecera">
+      <button type="button" class="calendario__mover" data-mes="-1" aria-label="Mes anterior">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+      </button>
+      <p class="calendario__mes" id={`${id}-mes`} aria-live="polite" data-titulo-mes></p>
+      <button type="button" class="calendario__mover" data-mes="1" aria-label="Mes siguiente">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+      </button>
+    </div>
+
+    <table class="calendario__tabla" role="grid" aria-labelledby={`${id}-mes`}>
+      <thead>
+        <tr>
+          {dias.map(([corto, largo]) => <th scope="col" abbr={largo}>{corto}</th>)}
+        </tr>
+      </thead>
+      <tbody data-dias></tbody>
+    </table>
+
+    <div class="calendario__pie">
+      <button type="button" class="calendario__cerrar" data-cerrar>Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const desdeIso = (s: string) => {
+    const [a, m, d] = s.split('-').map(Number);
+    return a && m && d ? new Date(a, m - 1, d) : null;
+  };
+  const mismoDia = (a: Date, b: Date) => iso(a) === iso(b);
+  const sumarDias = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const sumarMeses = (d: Date, n: number) => {
+    const destino = new Date(d.getFullYear(), d.getMonth() + n, 1);
+    const ultimo = new Date(destino.getFullYear(), destino.getMonth() + 1, 0).getDate();
+    return new Date(destino.getFullYear(), destino.getMonth(), Math.min(d.getDate(), ultimo));
+  };
+  const largo = (d: Date) =>
+    d.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const corto = (d: Date) => d.toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  function iniciar(raiz: HTMLElement) {
+    const valor = raiz.querySelector<HTMLInputElement>('[data-valor]')!;
+    const disparador = raiz.querySelector<HTMLButtonElement>('[data-disparador]')!;
+    const texto = raiz.querySelector<HTMLElement>('[data-texto]')!;
+    const calendario = raiz.querySelector<HTMLElement>('[data-calendario]')!;
+    const tituloMes = raiz.querySelector<HTMLElement>('[data-titulo-mes]')!;
+    const cuerpo = raiz.querySelector<HTMLElement>('[data-dias]')!;
+    const botonAnterior = raiz.querySelector<HTMLButtonElement>('[data-mes="-1"]')!;
+
+    const hoy = new Date();
+    const minimo = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    let enfocado = minimo; // día con el foco dentro del calendario
+
+    const elegido = () => desdeIso(valor.value);
+
+    function pintar() {
+      const primero = new Date(enfocado.getFullYear(), enfocado.getMonth(), 1);
+      const desfase = (primero.getDay() + 6) % 7; // lunes = 0
+      const diasMes = new Date(primero.getFullYear(), primero.getMonth() + 1, 0).getDate();
+      const sel = elegido();
+
+      tituloMes.textContent = `${MESES[primero.getMonth()]} ${primero.getFullYear()}`;
+      botonAnterior.disabled = primero <= new Date(minimo.getFullYear(), minimo.getMonth(), 1);
+
+      const filas: HTMLTableRowElement[] = [];
+      let fila = document.createElement('tr');
+      for (let i = 0; i < desfase; i++) fila.append(document.createElement('td'));
+
+      for (let dia = 1; dia <= diasMes; dia++) {
+        const fecha = new Date(primero.getFullYear(), primero.getMonth(), dia);
+        const celda = document.createElement('td');
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'calendario__dia';
+        boton.textContent = String(dia);
+        boton.dataset.fecha = iso(fecha);
+        boton.setAttribute('aria-label', largo(fecha));
+        boton.tabIndex = mismoDia(fecha, enfocado) ? 0 : -1;
+        const seleccionado = !!sel && mismoDia(fecha, sel);
+        celda.setAttribute('aria-selected', String(seleccionado));
+        if (seleccionado) boton.classList.add('calendario__dia--elegido');
+        if (mismoDia(fecha, hoy)) {
+          boton.classList.add('calendario__dia--hoy');
+          boton.setAttribute('aria-current', 'date');
+        }
+        if (fecha < minimo) {
+          boton.disabled = true;
+          boton.setAttribute('aria-disabled', 'true');
+        }
+        celda.append(boton);
+        fila.append(celda);
+        if ((desfase + dia) % 7 === 0) {
+          filas.push(fila);
+          fila = document.createElement('tr');
+        }
+      }
+      if (fila.children.length) {
+        while (fila.children.length < 7) fila.append(document.createElement('td'));
+        filas.push(fila);
+      }
+      filas.forEach((f) => f.setAttribute('role', 'row'));
+      filas.forEach((f) => [...f.children].forEach((c) => c.setAttribute('role', 'gridcell')));
+      cuerpo.replaceChildren(...filas);
+    }
+
+    function enfocarDia() {
+      cuerpo.querySelector<HTMLButtonElement>(`[data-fecha="${iso(enfocado)}"]`)?.focus();
+    }
+
+    function mover(nuevo: Date) {
+      enfocado = nuevo < minimo ? minimo : nuevo;
+      pintar();
+      enfocarDia();
+    }
+
+    function abrir() {
+      enfocado = elegido() ?? minimo;
+      pintar();
+      calendario.hidden = false;
+      disparador.setAttribute('aria-expanded', 'true');
+      enfocarDia();
+    }
+
+    function cerrar(devolverFoco = true) {
+      if (calendario.hidden) return;
+      calendario.hidden = true;
+      disparador.setAttribute('aria-expanded', 'false');
+      if (devolverFoco) disparador.focus();
+    }
+
+    function elegir(fecha: Date) {
+      valor.value = iso(fecha);
+      texto.textContent = corto(fecha);
+      disparador.title = largo(fecha);
+      raiz.classList.add('selector-fecha--con-valor');
+      valor.dispatchEvent(new Event('change', { bubbles: true }));
+      cerrar();
+    }
+
+    disparador.addEventListener('click', () => (calendario.hidden ? abrir() : cerrar()));
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-mes]').forEach((b) =>
+      b.addEventListener('click', () => {
+        enfocado = sumarMeses(enfocado, Number(b.dataset.mes));
+        if (enfocado < minimo) enfocado = minimo;
+        pintar();
+      }),
+    );
+
+    raiz.querySelector('[data-cerrar]')!.addEventListener('click', () => cerrar());
+
+    cuerpo.addEventListener('click', (e) => {
+      const boton = (e.target as HTMLElement).closest<HTMLButtonElement>('.calendario__dia');
+      if (boton && !boton.disabled) elegir(desdeIso(boton.dataset.fecha!)!);
+    });
+
+    cuerpo.addEventListener('keydown', (e) => {
+      const teclas: Record<string, () => Date> = {
+        ArrowLeft: () => sumarDias(enfocado, -1),
+        ArrowRight: () => sumarDias(enfocado, 1),
+        ArrowUp: () => sumarDias(enfocado, -7),
+        ArrowDown: () => sumarDias(enfocado, 7),
+        Home: () => sumarDias(enfocado, -((enfocado.getDay() + 6) % 7)),
+        End: () => sumarDias(enfocado, 6 - ((enfocado.getDay() + 6) % 7)),
+        PageUp: () => sumarMeses(enfocado, e.shiftKey ? -12 : -1),
+        PageDown: () => sumarMeses(enfocado, e.shiftKey ? 12 : 1),
+      };
+      if (teclas[e.key]) {
+        e.preventDefault();
+        mover(teclas[e.key]());
+      }
+    });
+
+    calendario.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        cerrar();
+        return;
+      }
+      // El foco no sale del calendario mientras está abierto.
+      if (e.key === 'Tab') {
+        const foco = [...calendario.querySelectorAll<HTMLButtonElement>('button:not([disabled])')].filter(
+          (b) => !b.classList.contains('calendario__dia') || b.tabIndex === 0,
+        );
+        const primero = foco[0];
+        const ultimo = foco[foco.length - 1];
+        if (e.shiftKey && document.activeElement === primero) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+          e.preventDefault();
+          primero.focus();
+        }
+      }
+    });
+
+    // Clic fuera: se cierra sin robar el foco.
+    document.addEventListener('pointerdown', (e) => {
+      if (!calendario.hidden && !raiz.contains(e.target as Node)) cerrar(false);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-selector-fecha]').forEach(iniciar);
+</script>
+
+<style>
+  .selector-fecha {
+    position: relative;
+  }
+
+  /* El disparador se ve como los demás campos del formulario */
+  .selector-fecha__disparador {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--marron);
+    border-radius: 0;
+    background: var(--marfil);
+    color: #857c71;
+    font: inherit;
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .selector-fecha--con-valor .selector-fecha__disparador {
+    color: var(--carbon);
+  }
+
+  /* Siempre en una línea, igual de alto que los demás campos */
+  .selector-fecha__texto {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .selector-fecha__icono {
+    flex: none;
+    color: var(--marron);
+  }
+
+  .selector-fecha__disparador:focus-visible {
+    outline: 2px solid var(--carbon);
+    outline-offset: 1px;
+  }
+
+  .selector-fecha__disparador[aria-expanded='true'] {
+    border-color: var(--carbon);
+  }
+
+  /* Calendario --------------------------------------------------------------- */
+
+  .calendario {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 30;
+    width: min(21.5rem, calc(100vw - 2 * var(--margen)));
+    padding: 1.1rem 1.1rem 0.75rem;
+    border: 1px solid var(--linea);
+    background: var(--marfil);
+    color: var(--carbon);
+    box-shadow:
+      0 18px 40px rgb(23 24 19 / 0.18),
+      0 2px 6px rgb(23 24 19 / 0.08);
+  }
+
+  .calendario[hidden] {
+    display: none;
+  }
+
+  .calendario__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .calendario__mes {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    letter-spacing: 0.05em;
+    text-transform: capitalize;
+    color: var(--negro);
+  }
+
+  .calendario__mover {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--linea);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--carbon);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .calendario__mover:hover:not(:disabled) {
+    border-color: var(--marron);
+    background: var(--superficie);
+  }
+
+  .calendario__mover:disabled {
+    opacity: 0.3;
+  }
+
+  .calendario__mover:focus-visible {
+    outline: 2px solid var(--marron);
+    outline-offset: 2px;
+  }
+
+  .calendario__tabla {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .calendario__tabla th {
+    padding-bottom: 0.4rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .calendario__tabla :global(td) {
+    padding: 2px;
+    text-align: center;
+  }
+
+  .calendario :global(.calendario__dia) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 2.75rem;
+    margin-inline: auto;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--carbon);
+    font: inherit;
+    font-size: 0.95rem;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .calendario :global(.calendario__dia:hover:not(:disabled)) {
+    border-color: var(--marron);
+    background: var(--superficie);
+  }
+
+  .calendario :global(.calendario__dia:focus-visible) {
+    outline: 2px solid var(--marron);
+    outline-offset: 1px;
+  }
+
+  /* Hoy: un punto marrón bajo el número */
+  .calendario :global(.calendario__dia--hoy)::after {
+    content: '';
+    position: absolute;
+    bottom: 18%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--marron);
+  }
+
+  .calendario :global(.calendario__dia--elegido),
+  .calendario :global(.calendario__dia--elegido:hover:not(:disabled)) {
+    border-color: var(--marron);
+    background: var(--marron);
+    color: var(--marfil);
+  }
+
+  .calendario :global(.calendario__dia--elegido)::after {
+    background: var(--marfil);
+  }
+
+  .calendario :global(.calendario__dia:disabled) {
+    color: var(--carbon);
+    opacity: 0.28;
+  }
+
+  .calendario__pie {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--linea);
+  }
+
+  .calendario__cerrar {
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--marron);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .calendario__cerrar:hover {
+    color: var(--carbon);
+  }
+
+  .calendario__cerrar:focus-visible {
+    outline: 2px solid var(--marron);
+    outline-offset: 2px;
+  }
+</style>

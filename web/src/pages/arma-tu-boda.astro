@@ -6,6 +6,7 @@
 // navegador con los datos de src/data/altar.ts.
 import Base from '../layouts/Base.astro';
 import Foto from '../components/Foto.astro';
+import SelectorFecha from '../components/SelectorFecha.astro';
 import { fotos } from '../data/fotos';
 import {
   MOSTRAR_PRECIOS,
@@ -142,8 +143,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
           <div class="campo-doble">
             <div class="campo">
-              <label for="fecha">Fecha de la boda</label>
-              <input id="fecha" name="fecha" type="date" required />
+              <label for="fecha-boton">Fecha de la boda</label>
+              <SelectorFecha id="fecha" name="fecha" titulo="Elegir la fecha de la boda" />
             </div>
             <div class="campo">
               <label for="lugar">Lugar o ciudad</label>
@@ -601,6 +602,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         updateCallbackDone: Promise<void>;
         ready: Promise<void>;
         finished: Promise<void>;
+        skipTransition: () => void;
       };
     };
     const ignorar = () => {};
@@ -624,11 +626,23 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       const doc = document as ConTransicion;
       if (doc.startViewTransition && !movimientoReducido.matches && document.visibilityState === 'visible') {
         // Muestra el paso vigente al ejecutarse (no `n`): con clics rápidos nunca queda uno viejo.
-        const transicion = doc.startViewTransition(() => mostrar(actual));
+        let aplicada = false;
+        const transicion = doc.startViewTransition(() => {
+          aplicada = true;
+          mostrar(actual);
+        });
         transicion.updateCallbackDone.then(enfocar, enfocar);
         // Si otra transición la reemplaza (clics rápidos), el navegador la cancela: es normal.
         transicion.ready.catch(ignorar);
         transicion.finished.catch(ignorar);
+        // Red de seguridad: si el navegador no llega a dibujar el fundido, se salta
+        // y la pantalla cambia igual. mostrar() es idempotente.
+        setTimeout(() => {
+          if (aplicada) return;
+          transicion.skipTransition();
+          mostrar(actual);
+          enfocar();
+        }, 400);
       } else {
         mostrar(n);
         enfocar();
@@ -645,7 +659,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         }
         if (problema) {
           if (actual === 1) casillasEtapa[0].focus();
-          else form.querySelector<HTMLElement>(`#${!campo('fecha') ? 'fecha' : 'lugar'}`)?.focus();
+          else form.querySelector<HTMLElement>(`#${!campo('fecha') ? 'fecha-boton' : 'lugar'}`)?.focus();
           return;
         }
         irA(Number(boton.dataset.siguiente));
@@ -676,6 +690,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         if (estado().n > 0) error.hidden = true;
       }
       if (nombre === 'eleccion') pintarEleccion();
+      if ((nombre === 'fecha' || nombre === 'lugar') && !validar(2)) q('[data-error-paso="2"]').hidden = true;
     });
 
     // ---------------------------------------------------------------- Envío

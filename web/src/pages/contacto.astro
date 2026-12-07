@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Pendiente from '../components/Pendiente.astro';
+import SelectorFecha from '../components/SelectorFecha.astro';
 import { condiciones, contacto, opcionesConsulta, urlInstagram } from '../data/altar';
 
 // Primer canal disponible: WhatsApp, correo o, en su defecto, mensaje de Instagram.
@@ -69,8 +70,8 @@ const movilidad = condiciones.find((c) => c.titulo === 'Movilidad');
 
         <div class="campo-doble">
           <div class="campo">
-            <label for="fecha">Fecha del evento</label>
-            <input id="fecha" name="fecha" type="date" required />
+            <label for="fecha-boton">Fecha del evento</label>
+            <SelectorFecha id="fecha" name="fecha" titulo="Elegir la fecha del evento" />
           </div>
           <div class="campo">
             <label for="lugar">Lugar o ciudad</label>
@@ -150,8 +151,12 @@ const movilidad = condiciones.find((c) => c.titulo === 'Movilidad');
         return;
       }
 
-      if (!form.checkValidity()) {
-        const invalido = form.querySelector<HTMLElement>(':invalid');
+      // La fecha va en un campo oculto (selector propio): se valida aparte.
+      const sinFecha = !form.querySelector<HTMLInputElement>('#fecha')!.value;
+      if (sinFecha || !form.checkValidity()) {
+        const invalido = sinFecha
+          ? form.querySelector<HTMLElement>('#fecha-boton')
+          : form.querySelector<HTMLElement>(':invalid');
         error.textContent = 'Completen sus nombres, la fecha, el lugar y la experiencia.';
         error.hidden = false;
         invalido?.focus();
