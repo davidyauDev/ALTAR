@@ -3,6 +3,8 @@
 // recomienda una experiencia, ofrece la opción superior y suma extras.
 // Toda la lógica corre en el navegador con los datos de src/data/altar.ts.
 import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import { fotos } from '../data/fotos';
 import {
   MOSTRAR_PRECIOS,
   configurador,
@@ -47,8 +49,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   descripcion="Marquen las partes de su boda y les recomendamos la experiencia de video y fotografía de ALTAR que mejor encaja."
   actual="arma-tu-boda"
 >
-  <section class="seccion arma-apertura" aria-labelledby="titulo-pagina">
-    <div class="contenedor cabecera-seccion">
+  <section class="arma-hero seccion--oscura" aria-labelledby="titulo-pagina">
+    <div class="arma-hero__fondo" aria-hidden="true">
+      <Foto foto={fotos.iglesiaPasillo} decorativa prioridad sizes="100vw" anchos={[800, 1200, 1600, 2000]} />
+    </div>
+    <div class="contenedor arma-hero__texto">
       <span class="antetitulo">Arma tu boda</span>
       <h1 id="titulo-pagina">Cuéntennos su boda, les decimos qué experiencia encaja</h1>
       <p>
@@ -172,6 +177,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
       <!-- Resumen en vivo -->
       <aside class="resumen seccion--oscura" id="resumen" aria-labelledby="titulo-resumen">
+        <!-- Fondo: la foto de la experiencia elegida, con un velo oscuro -->
+        <div class="resumen__fondos" aria-hidden="true">
+          {
+            experiencias.map((e) => (
+              <div class="resumen__fondo" data-fondo={e.slug}>
+                <Foto foto={e.foto} decorativa sizes="(min-width: 60rem) 40vw, 100vw" anchos={[480, 800, 1100]} />
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="resumen__contenido">
         <h2 id="titulo-resumen" class="visualmente-oculto">Su recomendación</h2>
         <p class="visualmente-oculto" aria-live="polite" data-anuncio></p>
 
@@ -207,10 +224,14 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
           <ul class="resumen__notas" data-notas></ul>
           <a class="boton resumen__ir" href="#paso-consultar">Consultar con esta selección</a>
         </div>
+        </div>
       </aside>
 
       <!-- 04 · Consultar -->
-      <div class="paso paso--consultar" id="paso-consultar" role="group" aria-labelledby="titulo-consultar">
+      <div class="paso paso--consultar seccion--oscura" id="paso-consultar" role="group" aria-labelledby="titulo-consultar">
+        <div class="consultar__fondo" aria-hidden="true">
+          <Foto foto={fotos.destinoCabana} decorativa sizes="(min-width: 60rem) 55vw, 100vw" anchos={[600, 900, 1300]} />
+        </div>
         <p class="paso__titulo" id="titulo-consultar"><span class="paso__num">04</span> Consultar fecha</p>
         <div class="campo">
           <label for="nombres">Sus nombres</label>
@@ -349,15 +370,24 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       return { lista, n, dron, dias: valor('dias'), extras: marcados('extra'), sesiones: marcados('sesion') };
     }
 
+    const fondos = [...form.querySelectorAll<HTMLElement>('[data-fondo]')];
+    function mostrarFondo(slug: string | null) {
+      fondos.forEach((f) => f.classList.toggle('activo', f.dataset.fondo === slug));
+    }
+
     function pintar() {
       const e = estado();
       botonTodas.textContent = e.n === casillasEtapa.length ? 'Quitar todas' : 'Marcar toda la boda';
       q('[data-vacio]').hidden = e.n > 0;
       q('[data-lleno]').hidden = e.n === 0;
       actualizarBarra(e.n);
-      if (e.n === 0) return;
+      if (e.n === 0) {
+        mostrarFondo(null);
+        return;
+      }
 
       const { rec, alt } = recomendar(e.n, e.dron);
+      mostrarFondo((valor('eleccion') === 'alternativa' && alt ? alt : rec).slug);
       const totalRec = costo(rec, e.n, e.dron);
 
       q('[data-rec-nombre]').textContent = rec.nombre;
@@ -493,20 +523,63 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 </script>
 
 <style>
-  .arma-apertura {
-    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  /* Cabecera con foto de fondo ---------------------------------------------- */
+
+  .arma-hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: min(70svh, 40rem);
+    overflow: hidden;
   }
 
-  .arma-apertura .cabecera-seccion {
-    margin-bottom: 0;
+  .arma-hero__fondo,
+  .arma-hero__fondo :global(picture) {
+    position: absolute;
+    inset: 0;
   }
 
-  .arma-apertura h1 {
+  .arma-hero__fondo :global(img) {
+    object-position: 50% 45%;
+  }
+
+  /* Velo: más denso abajo, donde va el texto */
+  .arma-hero__fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgb(23 24 19 / 0.4) 0%,
+      rgb(23 24 19 / 0.62) 40%,
+      rgb(23 24 19 / 0.9) 100%
+    );
+  }
+
+  .arma-hero__texto {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    padding-block: clamp(7rem, 16vw, 11rem) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .arma-hero__texto .antetitulo {
+    margin-bottom: -0.25rem;
+  }
+
+  .arma-hero h1 {
     max-width: 20ch;
   }
 
+  .arma-hero p {
+    max-width: 52ch;
+    font-size: 1.1rem;
+    color: var(--beige);
+  }
+
   .arma-seccion {
-    padding-top: clamp(1rem, 2vw, 1.5rem);
+    padding-top: clamp(3rem, 6vw, 5rem);
   }
 
   .arma-noscript {
@@ -540,9 +613,41 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     grid-area: resumen;
     position: sticky;
     top: calc(var(--cabecera) + 1.5rem);
+    overflow: hidden;
+  }
+
+  .resumen__contenido {
+    position: relative;
     max-height: calc(100svh - var(--cabecera) - 3rem);
     overflow: auto;
+    /* Sin anclaje: al cambiar la recomendación, el panel no se desplaza solo */
+    overflow-anchor: none;
     padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  /* Fotos de fondo: solo la experiencia elegida es visible */
+  .resumen__fondos,
+  .resumen__fondo,
+  .resumen__fondo :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .resumen__fondo {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .resumen__fondo.activo {
+    opacity: 1;
+  }
+
+  /* Velo uniforme: incluso sobre un vestido blanco, el texto más tenue mantiene 4.5:1 */
+  .resumen__fondos::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(23 24 19 / 0.78);
   }
 
   @media (max-width: 59.99rem) {
@@ -551,8 +656,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       grid-template-areas: 'pasos' 'resumen' 'consultar';
     }
 
+    /* Sin modo fijo: relative (para las fotos de fondo) y sin el desplazamiento del sticky */
     .resumen {
-      position: static;
+      position: relative;
+      top: auto;
+    }
+
+    .resumen__contenido {
       max-height: none;
     }
   }
@@ -814,13 +924,50 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     outline-offset: 1px;
   }
 
+  /* Paso final sobre foto de fondo ------------------------------------------ */
+
   .paso--consultar {
-    padding: clamp(1.5rem, 4vw, 2.5rem);
-    background: var(--superficie);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .consultar__fondo,
+  .consultar__fondo :global(picture) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .consultar__fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(23 24 19 / 0.8);
   }
 
   .paso--consultar .paso__titulo {
     margin-bottom: 0;
+    color: var(--marfil);
+  }
+
+  .paso--consultar .paso__num {
+    color: var(--beige);
+  }
+
+  .paso--consultar .campo label {
+    color: var(--marfil);
+  }
+
+  .paso--consultar .campo input:focus-visible,
+  .paso--consultar .campo textarea:focus-visible {
+    outline-color: var(--beige);
+  }
+
+  .paso--consultar .formulario__error,
+  .paso--consultar .formulario__estado {
+    color: var(--carbon);
   }
 
   .paso--consultar .boton {

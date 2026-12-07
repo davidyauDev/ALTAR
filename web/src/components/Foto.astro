@@ -10,9 +10,11 @@ interface Props {
   prioridad?: boolean;
   class?: string;
   anchos?: number[];
+  /** Foto de fondo puramente decorativa: alt vacío para que los lectores de pantalla la omitan. */
+  decorativa?: boolean;
 }
 
-const { foto, sizes, prioridad = false, class: clase, anchos = [480, 800, 1200, 1600] } = Astro.props;
+const { foto, sizes, prioridad = false, class: clase, anchos = [480, 800, 1200, 1600], decorativa = false } = Astro.props;
 // Nunca se amplía: los anchos mayores que el original se cambian por el original.
 const widths = anchos.filter((w) => w < foto.src.width);
 if (foto.src.width < Math.max(...anchos)) widths.push(foto.src.width);
@@ -20,7 +22,7 @@ if (foto.src.width < Math.max(...anchos)) widths.push(foto.src.width);
 
 <Picture
   src={foto.src}
-  alt={foto.alt}
+  alt={decorativa ? '' : foto.alt}
   widths={widths}
   width={Math.max(...widths)}
   sizes={sizes}
