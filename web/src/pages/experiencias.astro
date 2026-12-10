@@ -1,67 +1,80 @@
 ---
 import Base from '../layouts/Base.astro';
+import FondoGrano from '../components/FondoGrano.astro';
+import Foto from '../components/Foto.astro';
 import TarjetaExperiencia from '../components/TarjetaExperiencia.astro';
-import { MOSTRAR_PRECIOS, condiciones, experiencias } from '../data/altar';
+import { MOSTRAR_PRECIOS, experiencias } from '../data/altar';
+import { fotos } from '../data/fotos';
 ---
 
 <Base
   titulo="Experiencias de boda"
-  descripcion={`Coberturas de video y fotografía de bodas por etapas: Primer Instante, Nuestra Historia y La Historia Completa. ${MOSTRAR_PRECIOS ? 'Precios, entregables' : 'Entregables'} y condiciones.`}
+  descripcion={`Coberturas de video y fotografía de bodas por etapas: Primer Instante, Nuestra Historia y La Historia Completa. ${MOSTRAR_PRECIOS ? 'Precios, entregables' : 'Entregables'} de cada experiencia.`}
   actual="experiencias"
 >
-  <section class="seccion apertura" aria-labelledby="titulo-pagina">
-    <div class="contenedor cabecera-seccion">
-      <span class="antetitulo">Experiencias ALTAR</span>
-      <h1 id="titulo-pagina">El tiempo de ustedes merece disfrutarse</h1>
-      <div class="prosa">
-        <p>
-          No queremos que estén pendientes de cuánto falta ni de cuándo termina cada momento. Queremos que se entreguen a su
-          celebración mientras nosotros nos ocupamos de guardar todo aquello que merece permanecer.
-        </p>
-        <p>
-          Desde los instantes más íntimos hasta la alegría de compartir con quienes más aman, estaremos allí para contar su
-          historia con sensibilidad y discreción.
-        </p>
-      </div>
-    </div>
-  </section>
+  <!-- Un solo fondo para la carta y las tres experiencias: sin cortes entre secciones -->
+  <div class="fondo-continuo">
+    <FondoGrano foto={fotos.iglesiaAltar} intensidad={0.38} />
 
-  <!-- Comparación de experiencias -->
-  <section class="seccion" aria-labelledby="titulo-comparar">
-    <div class="contenedor">
-      <div class="cabecera-seccion">
-        <span class="antetitulo">Tres experiencias</span>
-        <h2 id="titulo-comparar">Cada historia merece ser contada a su manera</h2>
-        <p>
-          Hemos creado distintas experiencias para acompañar cada celebración. Desde las bodas más íntimas hasta aquellas que
-          reúnen cada detalle de una gran historia.
-        </p>
-      </div>
-      <div class="rejilla-tres">
-        {experiencias.map((e) => <TarjetaExperiencia experiencia={e} detallada />)}
-      </div>
-    </div>
-  </section>
+    <!-- Apertura como carta, igual que en Proceso: foto a un lado y hoja marfil al otro -->
+    <section class="carta" aria-labelledby="titulo-pagina">
 
-  <!-- Condiciones -->
-  <section class="seccion seccion--oscura" aria-labelledby="titulo-detalles">
-    <div class="contenedor detalles">
-      <div>
-        <span class="antetitulo">Detalles importantes</span>
-        <h2 id="titulo-detalles" class="detalles__titulo">Condiciones</h2>
-        <dl class="condiciones">
+      <div class="contenedor">
+        <article class="hoja-doble">
+          <div class="hoja-doble__foto">
+            <Foto foto={fotos.besoJardin} prioridad sizes="(min-width: 52rem) 50vw, 100vw" anchos={[600, 900, 1200]} />
+            <p class="hoja-doble__pie">ALTAR <span>/</span> <em>Video &amp; fotografía</em></p>
+          </div>
+
+          <div class="hoja">
+            <p class="hoja__lomo" aria-hidden="true">Experiencias ALTAR</p>
+            <header class="membrete">
+              <span class="membrete__marca">ALTAR</span>
+              <span class="membrete__linea">Experiencias de boda</span>
+            </header>
+
+            <div class="hoja__texto">
+              <p class="saludo">Para ustedes:</p>
+              <h1 id="titulo-pagina">El tiempo de ustedes merece disfrutarse</h1>
+              <p>
+                No queremos que estén pendientes de cuánto falta ni de cuándo termina cada momento. Queremos que se entreguen a su
+                celebración mientras nosotros nos ocupamos de guardar todo aquello que merece permanecer.
+              </p>
+              <p>
+                Desde los instantes más íntimos hasta la alegría de compartir con quienes más aman, estaremos allí para contar su
+                historia con sensibilidad y discreción.
+              </p>
+            </div>
+
+            <a class="hoja__seguir" href="#experiencias">
+              Ver las experiencias <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Comparación de experiencias -->
+    <section id="experiencias" class="seccion comparar" aria-labelledby="titulo-comparar">
+      <div class="contenedor">
+        <div class="cabecera-seccion">
+          <span class="antetitulo">Tres experiencias</span>
+          <h2 id="titulo-comparar">Cada historia merece ser contada a su manera</h2>
+          <p>
+            Hemos creado distintas experiencias para acompañar cada celebración. Desde las bodas más íntimas hasta aquellas que
+            reúnen cada detalle de una gran historia.
+          </p>
+        </div>
+        <div class="rejilla-tres">
           {
-            condiciones.map((c) => (
-              <div>
-                <dt>{c.titulo}</dt>
-                <dd>{c.texto}</dd>
-              </div>
+            experiencias.map((e, i) => (
+              <TarjetaExperiencia experiencia={e} detallada numero={String(i + 1).padStart(2, '0')} />
             ))
           }
-        </dl>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <section class="seccion" aria-labelledby="titulo-consulta">
     <div class="contenedor cabecera-seccion centrado consulta">
@@ -76,60 +89,199 @@ import { MOSTRAR_PRECIOS, condiciones, experiencias } from '../data/altar';
 </Base>
 
 <style>
-  .apertura .cabecera-seccion {
-    margin-bottom: 0;
+  /* ------------------------------------------- Apertura como carta (de Proceso) */
+  .fondo-continuo {
+    position: relative;
+    isolation: isolate;
+    background: var(--negro);
   }
 
-  .apertura h1 {
-    max-width: 18ch;
+  /* Al final, la foto se funde en negro antes de la sección de consulta */
+  .fondo-continuo::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: clamp(8rem, 22vw, 16rem);
+    background: linear-gradient(to bottom, transparent, var(--negro));
+    pointer-events: none;
+  }
+
+  .carta {
+    padding-block: clamp(2.5rem, 7vw, 6rem) 0;
+    color: var(--carbon);
+  }
+
+  .hoja-doble {
+    display: grid;
+    background: var(--marfil);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.25),
+      0 40px 90px -20px rgb(0 0 0 / 0.65);
+  }
+
+  .hoja-doble__foto {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--carbon);
+  }
+
+  .hoja-doble__foto::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 30%;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent);
+    pointer-events: none;
+  }
+
+  .hoja-doble__pie {
+    position: absolute;
+    left: clamp(1rem, 2.5vw, 1.75rem);
+    bottom: clamp(0.9rem, 2vw, 1.4rem);
+    z-index: 1;
+    margin: 0;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: rgb(243 242 237 / 0.88);
+  }
+
+  .hoja-doble__pie span {
+    margin-inline: 0.35rem;
+    opacity: 0.6;
+  }
+
+  .hoja {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 4vw, 2.75rem);
+    padding: clamp(2rem, 5vw, 3.75rem) clamp(3.25rem, 6vw, 4.75rem) clamp(2.5rem, 5vw, 3.75rem) clamp(1.5rem, 4.5vw, 3.75rem);
+    background: var(--marfil);
+  }
+
+  .hoja__lomo {
+    position: absolute;
+    top: clamp(1.5rem, 3.5vw, 2.5rem);
+    right: clamp(1rem, 2.2vw, 1.6rem);
+    margin: 0;
+    writing-mode: vertical-rl;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+  }
+
+  .membrete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgb(55 50 44 / 0.18);
+  }
+
+  .membrete__marca {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    letter-spacing: 0.42em;
+    color: var(--negro);
+  }
+
+  .membrete__linea {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .hoja__texto {
+    max-width: 32rem;
+  }
+
+  .saludo {
+    margin: 0 0 1rem;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--marron);
+  }
+
+  .hoja__texto h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.1rem);
+    line-height: 1.05;
+    color: var(--negro);
+  }
+
+  .hoja__texto p:not(.saludo) {
+    max-width: 38ch;
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--carbon);
+  }
+
+  .hoja__seguir {
+    align-self: flex-start;
+    margin-top: auto;
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid var(--marron);
+    color: var(--carbon);
+  }
+
+  .hoja__seguir:hover {
+    color: var(--marron);
+  }
+
+  /* Las tres experiencias: hojas marfil sobre una foto en blanco y negro con grano */
+  .comparar {
+    scroll-margin-top: 4rem;
+  }
+
+  .comparar .cabecera-seccion .antetitulo {
+    color: var(--beige);
+  }
+
+  .comparar .cabecera-seccion h2 {
+    color: var(--marfil);
+  }
+
+  .comparar .cabecera-seccion p {
+    color: #c4b8a6; /* 9:1 sobre negro, como en las secciones oscuras */
+  }
+
+  @media (min-width: 52rem) {
+    .hoja-doble {
+      grid-template-columns: 1.05fr 1fr;
+      min-height: clamp(34rem, 52vw, 44rem);
+    }
+
+    .hoja-doble__foto {
+      aspect-ratio: auto;
+    }
+
+    /* La altura la marca la hoja, no la foto vertical */
+    .hoja-doble__foto :global(.foto) {
+      position: absolute;
+      inset: 0;
+    }
   }
 
   .rejilla-tres {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: clamp(1rem, 2vw, 1.75rem);
-  }
-
-  /* Condiciones ------------------------------------------------------------- */
-
-  .detalles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: clamp(3rem, 7vw, 6rem);
-  }
-
-  .detalles h2 {
-    margin-bottom: 2rem;
-  }
-
-  .condiciones {
-    margin: 0;
-    display: grid;
-  }
-
-  .condiciones div {
-    padding-block: 1.25rem;
-    border-top: 1px solid var(--linea);
-  }
-
-  .condiciones div:last-child {
-    border-bottom: 1px solid var(--linea);
-  }
-
-  .condiciones dt {
-    margin-bottom: 0.35rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--marfil);
-  }
-
-  .condiciones dd {
-    margin: 0;
-    max-width: 56ch;
-    font-size: 0.97rem;
-    color: var(--texto-suave);
   }
 
   .consulta {

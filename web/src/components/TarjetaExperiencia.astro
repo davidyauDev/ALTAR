@@ -7,9 +7,11 @@ interface Props {
   experiencia: Experiencia;
   /** Ficha completa (descripción, todos los entregables) o resumida. */
   detallada?: boolean;
+  /** Estilo carta (Experiencias): hoja marfil con sombra y el número en el lomo, p. ej. "01". */
+  numero?: string;
 }
 
-const { experiencia: e, detallada = false } = Astro.props;
+const { experiencia: e, detallada = false, numero } = Astro.props;
 
 const datos = detallada
   ? [
@@ -26,12 +28,16 @@ const datos = detallada
     ];
 ---
 
-<article class:list={['tarjeta', { 'tarjeta--detallada': detallada }]} id={detallada ? e.slug : undefined}>
+<article
+  class:list={['tarjeta', { 'tarjeta--detallada': detallada, 'tarjeta--carta': numero }]}
+  id={detallada ? e.slug : undefined}
+>
   <div class="tarjeta__foto">
     <Foto foto={e.foto} sizes="(min-width: 60rem) 33vw, (min-width: 40rem) 50vw, 100vw" anchos={[480, 800, 1100]} />
   </div>
 
   <div class="tarjeta__cuerpo">
+    {numero && <p class="tarjeta__lomo" aria-hidden="true">Experiencia {numero}</p>}
     <span class="antetitulo">Video & fotografía</span>
     <h3 class="tarjeta__nombre">{e.nombre}</h3>
     <p class="tarjeta__lema">{e.lema}</p>
@@ -198,5 +204,31 @@ const datos = detallada
 
   .tarjeta--detallada .boton {
     width: 100%;
+  }
+
+  /* ---------------------------------------- Estilo carta (Experiencias) */
+  .tarjeta--carta {
+    border: 0;
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.25),
+      0 40px 90px -20px rgb(0 0 0 / 0.65);
+  }
+
+  .tarjeta--carta .tarjeta__cuerpo {
+    position: relative;
+    padding-right: clamp(3rem, 5vw, 3.75rem);
+  }
+
+  .tarjeta__lomo {
+    position: absolute;
+    top: clamp(1.5rem, 3vw, 2.25rem);
+    right: clamp(0.9rem, 1.8vw, 1.3rem);
+    margin: 0;
+    writing-mode: vertical-rl;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+    color: var(--carbon);
   }
 </style>
