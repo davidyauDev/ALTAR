@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import TarjetaExperiencia from '../components/TarjetaExperiencia.astro';
-import { MOSTRAR_PRECIOS, adicionales, condiciones, etapas, experiencias, marca, soles } from '../data/altar';
+import { MOSTRAR_PRECIOS, condiciones, experiencias } from '../data/altar';
 ---
 
 <Base
@@ -12,34 +12,17 @@ import { MOSTRAR_PRECIOS, adicionales, condiciones, etapas, experiencias, marca,
   <section class="seccion apertura" aria-labelledby="titulo-pagina">
     <div class="contenedor cabecera-seccion">
       <span class="antetitulo">Experiencias ALTAR</span>
-      <h1 id="titulo-pagina">{marca.formaDeTrabajo.titulo}</h1>
+      <h1 id="titulo-pagina">El tiempo de ustedes merece disfrutarse</h1>
       <div class="prosa">
-        {marca.formaDeTrabajo.parrafos.map((p) => <p>{p}</p>)}
+        <p>
+          No queremos que estén pendientes de cuánto falta ni de cuándo termina cada momento. Queremos que se entreguen a su
+          celebración mientras nosotros nos ocupamos de guardar todo aquello que merece permanecer.
+        </p>
+        <p>
+          Desde los instantes más íntimos hasta la alegría de compartir con quienes más aman, estaremos allí para contar su
+          historia con sensibilidad y discreción.
+        </p>
       </div>
-    </div>
-  </section>
-
-  <!-- Las diez etapas -->
-  <section class="seccion seccion--suave" aria-labelledby="titulo-etapas">
-    <div class="contenedor">
-      <div class="cabecera-seccion">
-        <span class="antetitulo">Paso uno</span>
-        <h2 id="titulo-etapas">Las etapas de su boda</h2>
-        <p>Cada experiencia cubre un número de etapas. Ustedes eligen cuáles; La Historia Completa las incluye todas.</p>
-      </div>
-      <ol class="etapas">
-        {
-          etapas.map((e, i) => (
-            <li class="etapa">
-              <span class="etapa__num" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3 class="etapa__nombre">{e.nombre}</h3>
-              <p class="etapa__desc">{e.descripcion}</p>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
 
@@ -47,11 +30,11 @@ import { MOSTRAR_PRECIOS, adicionales, condiciones, etapas, experiencias, marca,
   <section class="seccion" aria-labelledby="titulo-comparar">
     <div class="contenedor">
       <div class="cabecera-seccion">
-        <span class="antetitulo">Paso dos</span>
-        <h2 id="titulo-comparar">Elijan su experiencia</h2>
+        <span class="antetitulo">Tres experiencias</span>
+        <h2 id="titulo-comparar">Cada historia merece ser contada a su manera</h2>
         <p>
-          Las tres incluyen película, tráiler, fotos digitales editadas en color e iluminación y una galería digital privada.
-          {!MOSTRAR_PRECIOS && 'Consulten la inversión de cada una al escribirnos.'}
+          Hemos creado distintas experiencias para acompañar cada celebración. Desde las bodas más íntimas hasta aquellas que
+          reúnen cada detalle de una gran historia.
         </p>
       </div>
       <div class="rejilla-tres">
@@ -60,35 +43,12 @@ import { MOSTRAR_PRECIOS, adicionales, condiciones, etapas, experiencias, marca,
     </div>
   </section>
 
-  <!-- Adicionales y condiciones -->
+  <!-- Condiciones -->
   <section class="seccion seccion--oscura" aria-labelledby="titulo-detalles">
     <div class="contenedor detalles">
       <div>
-        <span class="antetitulo">Adicionales</span>
-        <h2 id="titulo-detalles">Para sumar a su historia</h2>
-        <ul class="adicionales">
-          {
-            adicionales.map((a) => (
-              <li>
-                <div>
-                  <h3 class="adicionales__nombre">{a.nombre}</h3>
-                  <p>{a.detalle}</p>
-                </div>
-                {MOSTRAR_PRECIOS && (
-                  <p class="adicionales__precio">
-                    {soles(a.precio)}
-                    {a.unidad && <span>{a.unidad}</span>}
-                  </p>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div>
         <span class="antetitulo">Detalles importantes</span>
-        <h2 class="detalles__titulo">Condiciones</h2>
+        <h2 id="titulo-detalles" class="detalles__titulo">Condiciones</h2>
         <dl class="condiciones">
           {
             condiciones.map((c) => (
@@ -108,7 +68,7 @@ import { MOSTRAR_PRECIOS, adicionales, condiciones, etapas, experiencias, marca,
       <h2 id="titulo-consulta">¿Tienen dudas sobre qué cobertura elegir?</h2>
       <p>Marquen las partes de su boda y les recomendamos una, o escríbannos directamente.</p>
       <div class="acciones acciones--centradas">
-        <a class="boton" href="/arma-tu-boda/">Arma tu boda</a>
+        <a class="boton" href="/arma-tu-boda/">Cómo será su día</a>
         <a class="boton boton--linea" href="/contacto/">Consultar fecha</a>
       </div>
     </div>
@@ -124,49 +84,13 @@ import { MOSTRAR_PRECIOS, adicionales, condiciones, etapas, experiencias, marca,
     max-width: 18ch;
   }
 
-  /* Etapas ------------------------------------------------------------------ */
-
-  .etapas {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
-    column-gap: clamp(1.5rem, 4vw, 3.5rem);
-  }
-
-  .etapa {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    column-gap: 0.75rem;
-    row-gap: 0.35rem;
-    padding-block: 1.4rem;
-    border-top: 1px solid var(--linea);
-  }
-
-  .etapa__num {
-    grid-row: span 2;
-    padding-top: 0.3rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--marron);
-  }
-
-  .etapa__nombre {
-    font-size: 1.15rem;
-  }
-
-  .etapa__desc {
-    font-size: 0.97rem;
-    color: var(--texto-suave);
-  }
-
   .rejilla-tres {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: clamp(1rem, 2vw, 1.75rem);
   }
 
-  /* Adicionales y condiciones ---------------------------------------------- */
+  /* Condiciones ------------------------------------------------------------- */
 
   .detalles {
     display: grid;
@@ -176,52 +100,6 @@ import { MOSTRAR_PRECIOS, adicionales, condiciones, etapas, experiencias, marca,
 
   .detalles h2 {
     margin-bottom: 2rem;
-  }
-
-  .adicionales {
-    list-style: none;
-    display: grid;
-  }
-
-  .adicionales li {
-    display: flex;
-    justify-content: space-between;
-    align-items: start;
-    gap: 1.5rem;
-    padding-block: 1.25rem;
-    border-top: 1px solid var(--linea);
-  }
-
-  .adicionales li:last-child {
-    border-bottom: 1px solid var(--linea);
-  }
-
-  .adicionales__nombre {
-    margin-bottom: 0.35rem;
-    font-size: 1.15rem;
-  }
-
-  .adicionales p {
-    max-width: 38ch;
-    font-size: 0.97rem;
-    color: var(--texto-suave);
-  }
-
-  .adicionales .adicionales__precio {
-    display: grid;
-    justify-items: end;
-    font-family: var(--display);
-    font-size: 1.4rem;
-    white-space: nowrap;
-    color: var(--marfil);
-  }
-
-  .adicionales__precio span {
-    font-family: var(--sans);
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--texto-suave);
   }
 
   .condiciones {

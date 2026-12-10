@@ -1,5 +1,5 @@
 ---
-// Configurador «Arma tu boda» en 4 pantallas:
+// Configurador «Cómo será su día» (ruta /arma-tu-boda/) en 4 pantallas:
 //   1 · Su boda (etapas) → 2 · Detalles y extras → «Cotizar mi boda»
 //   3 · Su experiencia (propuesta y alternativa) → 4 · Enviar (nombres y envío)
 // La recomendación solo se muestra en la pantalla 3. Toda la lógica corre en el
@@ -50,7 +50,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <Base
-  titulo="Arma tu boda"
+  titulo="Cómo será su día"
   descripcion="Marquen las partes de su boda y les recomendamos la experiencia de video y fotografía de ALTAR que mejor encaja."
   actual="arma-tu-boda"
 >
@@ -59,8 +59,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       <Foto foto={fotos.iglesiaPasillo} decorativa prioridad sizes="100vw" anchos={[800, 1200, 1600, 2000]} />
     </div>
     <div class="contenedor arma-hero__texto">
-      <span class="antetitulo">Arma tu boda</span>
-      <h1 id="titulo-pagina">Cuéntennos su boda, les decimos qué experiencia encaja</h1>
+      <span class="antetitulo">Cotización de su boda</span>
+      <h1 id="titulo-pagina">¿Cómo será su día?</h1>
       <p>Cuatro pasos: las partes de su día, los detalles y, al final, la experiencia que les recomendamos. Toma un minuto.</p>
     </div>
   </section>
@@ -977,7 +977,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         .filter(Boolean)
         .join('\n');
 
-      const enviado = enviarConsulta(leerDestino(form), texto, `Arma tu boda · ${fechaLegible(campo('fecha'))}`, (mensaje) => {
+      const enviado = enviarConsulta(leerDestino(form), texto, `Cómo será su día · ${fechaLegible(campo('fecha'))}`, (mensaje) => {
         aviso.textContent = mensaje;
         aviso.hidden = false;
       });
