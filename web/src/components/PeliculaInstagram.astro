@@ -1,6 +1,6 @@
 ---
-// Video publicado en Instagram, presentado con el estilo de la web.
-// La tarjeta es un enlace: el video se abre en Instagram, en otra pestaña.
+// Película de ALTAR. Si tiene video propio, se reproduce en la página.
+// Si no, la tarjeta es un enlace que abre el video en Instagram, en otra pestaña.
 // No se carga nada de Instagram dentro de la página.
 import type { Pelicula } from '../data/altar';
 
@@ -11,6 +11,42 @@ interface Props {
 const { pelicula: p } = Astro.props;
 ---
 
+{
+  p.video ? (
+    <figure class="pelicula-video" data-pelicula-video>
+      <video playsinline preload="none" poster={p.video.poster} aria-label={`${p.tipo} de ${p.pareja}, en ${p.lugar}`}>
+        <source src={p.video.src} type="video/mp4" />
+      </video>
+      <button
+        class="pelicula-video__portada"
+        type="button"
+        aria-label={`Reproducir el ${p.tipo} de ${p.pareja}, en ${p.lugar} (${p.video.duracion})`}
+      >
+        <img src={p.video.poster} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+        <span class="pelicula-video__play" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle class="pelicula-video__aro" cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="5"></circle>
+            <path
+              d="M40 31.5v37l30-18.5z"
+              fill="currentColor"
+              stroke="currentColor"
+              stroke-width="5"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </span>
+        <span class="pelicula-video__info" aria-hidden="true">
+          <span class="pelicula__tipo">{p.tipo}</span>
+          <span class="pelicula__pareja">{p.pareja}</span>
+          <span class="pelicula-video__meta">
+            <span class="pelicula__lugar">{p.lugar}</span>
+            <span class="pelicula-video__filete"></span>
+            <span>{p.video.duracion}</span>
+          </span>
+        </span>
+      </button>
+    </figure>
+  ) : (
 <a
   class="pelicula"
   href={p.url}
@@ -26,8 +62,173 @@ const { pelicula: p } = Astro.props;
   </span>
   <span class="pelicula__aviso" aria-hidden="true">Ver en Instagram ↗</span>
 </a>
+  )
+}
 
 <style>
+  /* Película propia: horizontal, a todo el ancho de la cuadrícula.
+     Antes de reproducir se ve una portada editorial; al pulsar, el video
+     toma su lugar con los controles del navegador. */
+  .pelicula-video {
+    position: relative;
+    grid-column: 1 / -1;
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--linea);
+    background: var(--negro);
+  }
+
+  .pelicula-video video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pelicula-video__portada {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: var(--negro);
+    color: var(--marfil);
+    cursor: pointer;
+    transition:
+      opacity 0.5s ease,
+      visibility 0.5s;
+  }
+
+  .pelicula-video__portada img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  /* Velo: oscurece abajo para el título y un poco arriba para enmarcar */
+  .pelicula-video__portada::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgb(23 24 19 / 0.85) 0%, rgb(23 24 19 / 0.35) 40%, transparent 65%),
+      linear-gradient(to bottom, rgb(23 24 19 / 0.35), transparent 30%);
+    transition: background-color 0.5s ease;
+  }
+
+  .pelicula-video__portada:hover img,
+  .pelicula-video__portada:focus-visible img {
+    transform: scale(1.035);
+  }
+
+  .pelicula-video__portada:hover::after {
+    background-color: rgb(23 24 19 / 0.15);
+  }
+
+  .pelicula-video__portada:focus-visible {
+    outline: 2px solid var(--beige);
+    outline-offset: -6px;
+  }
+
+  /* Play: aro marfil grueso y triángulo sólido, sin fondo.
+     La sombra lo separa de los fondos claros de la portada. */
+  .pelicula-video__play {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: clamp(4.5rem, 3rem + 6vw, 7.5rem);
+    aspect-ratio: 1;
+    color: var(--marfil);
+    filter: drop-shadow(0 2px 12px rgb(23 24 19 / 0.45));
+    transition: transform 0.35s ease;
+  }
+
+  .pelicula-video__play svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .pelicula-video__aro {
+    transition: fill 0.35s ease;
+  }
+
+  .pelicula-video__portada:hover .pelicula-video__play,
+  .pelicula-video__portada:focus-visible .pelicula-video__play {
+    transform: scale(1.08);
+  }
+
+  .pelicula-video__portada:hover .pelicula-video__aro,
+  .pelicula-video__portada:focus-visible .pelicula-video__aro {
+    fill: rgb(243 242 237 / 0.14);
+  }
+
+  .pelicula-video__info {
+    position: absolute;
+    z-index: 1;
+    left: clamp(1.25rem, 4vw, 2.75rem);
+    right: clamp(1.25rem, 4vw, 2.75rem);
+    bottom: clamp(1rem, 3.5vw, 2.5rem);
+    display: grid;
+    justify-items: start;
+    gap: 0.35rem;
+    text-align: left;
+  }
+
+  .pelicula-video__info .pelicula__pareja {
+    font-size: clamp(1.4rem, 1rem + 2.4vw, 2.8rem);
+  }
+
+  .pelicula-video__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--beige);
+  }
+
+  .pelicula-video__meta .pelicula__lugar {
+    color: var(--beige);
+  }
+
+  .pelicula-video__filete {
+    width: 1.5rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  /* Reproduciendo: la portada se desvanece y deja el video con sus controles */
+  .pelicula-video.esta-reproduciendo .pelicula-video__portada {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (max-width: 30rem) {
+    .pelicula-video__info .pelicula__tipo {
+      font-size: 0.62rem;
+    }
+
+    .pelicula-video__meta {
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pelicula-video__portada,
+    .pelicula-video__portada img,
+    .pelicula-video__play,
+    .pelicula-video__aro {
+      transition: none;
+    }
+  }
+
   /* Portada tipográfica en formato vertical, como un reel */
   .pelicula {
     position: relative;
@@ -110,3 +311,29 @@ const { pelicula: p } = Astro.props;
     color: var(--beige);
   }
 </style>
+
+<script>
+  // Portada → video: al pulsar se oculta la portada, se activan los controles
+  // y empieza la reproducción. Al terminar, vuelve la portada.
+  document.querySelectorAll<HTMLElement>('[data-pelicula-video]').forEach((figura) => {
+    const video = figura.querySelector('video');
+    const portada = figura.querySelector<HTMLButtonElement>('.pelicula-video__portada');
+    if (!video || !portada) return;
+
+    portada.addEventListener('click', () => {
+      figura.classList.add('esta-reproduciendo');
+      video.controls = true;
+      video.play().catch(() => {
+        // Si el navegador bloquea la reproducción, quedan los controles a la vista.
+      });
+      video.focus({ preventScroll: true });
+    });
+
+    video.addEventListener('ended', () => {
+      figura.classList.remove('esta-reproduciendo');
+      video.controls = false;
+      video.currentTime = 0;
+      portada.focus({ preventScroll: true });
+    });
+  });
+</script>

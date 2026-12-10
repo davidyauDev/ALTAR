@@ -1,0 +1,51 @@
+---
+// Fondo de foto en blanco y negro con grano, fijo mientras se recorre la sección.
+// El padre necesita `position: relative; isolation: isolate;` y un fondo oscuro.
+import Foto from './Foto.astro';
+import type { Foto as TFoto } from '../data/fotos';
+
+interface Props {
+  foto: TFoto;
+  /** Opacidad de la foto sobre el negro. */
+  intensidad?: number;
+}
+
+const { foto, intensidad = 0.42 } = Astro.props;
+---
+
+<div class="fondo-grano" aria-hidden="true" style={`--intensidad: ${intensidad}`}>
+  <div class="fondo-grano__fijo">
+    <Foto foto={foto} sizes="100vw" anchos={[800, 1200, 1600]} decorativa />
+    <span class="fondo-grano__grano"></span>
+  </div>
+</div>
+
+<style>
+  .fondo-grano {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+  }
+
+  .fondo-grano__fijo {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  .fondo-grano__fijo :global(img) {
+    filter: grayscale(1) contrast(1.05) brightness(0.8);
+    opacity: var(--intensidad);
+    transform: scale(1.04);
+  }
+
+  .fondo-grano__grano {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+  }
+</style>

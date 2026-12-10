@@ -91,21 +91,59 @@ export interface Pelicula {
   tipo: string;
   pareja: string;
   lugar: string;
-  url: string;
+  // Post de Instagram. Obligatorio si la película no tiene video propio.
+  url?: string;
+  // Video propio servido desde web/public. Si existe, se reproduce en la página
+  // en lugar de enlazar a Instagram. Mantener cada archivo por debajo de 25 MiB
+  // (límite de Cloudflare por archivo).
+  video?: {
+    src: string;
+    poster: string;
+    duracion: string; // m:ss, se muestra en la portada
+  };
 }
 
 export const peliculas: Pelicula[] = [
   {
     tipo: 'Save the Date',
-    pareja: 'Lucero & José',
-    lugar: 'Arequipa',
-    url: 'https://www.instagram.com/p/DUrlExhiixi/',
+    pareja: 'Maya & Josué',
+    lugar: 'Lima',
+    video: {
+      src: '/videos/save-the-date-maya-josue.mp4',
+      poster: '/videos/save-the-date-maya-josue.jpg',
+      duracion: '1:38',
+    },
   },
   {
     tipo: 'Save the Date',
-    pareja: 'Luz & Jhan',
-    lugar: 'Huaraz',
-    url: 'https://www.instagram.com/p/DQKJkltCmvv/',
+    pareja: 'Lucero & José',
+    lugar: 'Arequipa',
+    url: 'https://www.instagram.com/p/DUrlExhiixi/',
+    video: {
+      src: '/videos/save-the-date-lucero-jose.mp4',
+      poster: '/videos/save-the-date-lucero-jose.jpg',
+      duracion: '1:49',
+    },
+  },
+  {
+    tipo: 'Save the Date',
+    pareja: 'Estrella & Erick',
+    lugar: 'Huancaya',
+    video: {
+      src: '/videos/save-the-date-estrella-erick.mp4',
+      poster: '/videos/save-the-date-estrella-erick.jpg',
+      duracion: '1:32',
+    },
+  },
+  {
+    tipo: 'Save the Date',
+    pareja: 'Mayra & Richard',
+    lugar: 'Lima',
+    video: {
+      src: '/videos/save-the-date-mayra-richard.mp4',
+      poster: '/videos/save-the-date-mayra-richard.jpg',
+      duracion: '1:35',
+    },
   },
 ];
 
@@ -393,7 +431,7 @@ export const condiciones = [
 
 export const proceso = [
   { titulo: 'Conversemos', texto: 'Un primer encuentro para escuchar sus ideas y sueños, y resolver sus dudas.' },
-  { titulo: 'Elige tu paquete', texto: 'Te ayudamos a elegir la cobertura que mejor se adapte a tu boda.' },
+  { titulo: 'Elijan su paquete', texto: 'Les ayudamos a elegir la cobertura que mejor se adapte a su boda.' },
   { titulo: 'Preboda', texto: 'Creamos juntos una sesión previa que captura su esencia como pareja antes del gran día.' },
   { titulo: 'Reuniones virtuales', texto: 'Nos mantenemos en contacto para pulir cada detalle antes de la boda.' },
   { titulo: 'Cobertura de boda', texto: 'Estaremos presentes capturando cada instante con discreción y sensibilidad.' },

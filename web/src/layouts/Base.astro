@@ -28,7 +28,7 @@ const navegacion = [
   { href: '/experiencias/', texto: 'Experiencias', clave: 'experiencias' },
   { href: '/arma-tu-boda/', texto: 'Arma tu boda', clave: 'arma-tu-boda' },
   { href: '/antes-del-si/', texto: 'Antes del sí', clave: 'antes-del-si' },
-  { href: '/proceso/', texto: 'Proceso', clave: 'proceso' },
+  { href: '/proceso/', texto: 'Carta', clave: 'proceso' },
 ] as const;
 
 const hayCanalDirecto = Boolean(contacto.whatsapp || contacto.correo);
@@ -37,7 +37,7 @@ const pendientes = [
     (contacto.instagram
       ? 'WhatsApp o correo para las consultas (hoy se envían por mensaje de Instagram)'
       : 'canal de contacto (WhatsApp o correo) para el botón «Consultar fecha»'),
-  'películas y tráileres de boda (hoy solo hay dos Save the Date de Instagram)',
+  'películas y tráileres de boda (hoy solo hay cuatro Save the Date)',
   'originales en alta resolución de las fotos (hoy salen del PDF)',
 ].filter(Boolean) as string[];
 

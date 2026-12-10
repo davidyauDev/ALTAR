@@ -1,40 +1,69 @@
 ---
 import Base from '../layouts/Base.astro';
 import Foto from '../components/Foto.astro';
+import HistoriaRevista from '../components/HistoriaRevista.astro';
 import Pendiente from '../components/Pendiente.astro';
 import PeliculaInstagram from '../components/PeliculaInstagram.astro';
 import { peliculas, urlInstagram } from '../data/altar';
-import { fotogramas, galeriaAntesDelSi, galeriaBodas } from '../data/fotos';
+import { galeriaAntesDelSi, galeriaBodas } from '../data/fotos';
 
 const tamGaleria = '(min-width: 70rem) 400px, (min-width: 40rem) 50vw, 100vw';
+
+// El orden de la página: primero la historia completa, luego las selecciones.
+const indice = [
+  { id: 'sheyla-jose', titulo: 'Una boda completa', detalle: 'Sheyla & José, de principio a fin' },
+  { id: 'bodas', titulo: 'Bodas', detalle: 'Ceremonias, retratos y detalles' },
+  { id: 'cine', titulo: 'Save the Date', detalle: 'El anuncio de la fecha, en video' },
+  { id: 'antes-del-si', titulo: 'Antes del sí', detalle: 'Sesiones de pareja' },
+];
+const num = (id: string) => String(indice.findIndex((s) => s.id === id) + 1).padStart(2, '0');
 ---
 
 <Base
   titulo="Portafolio"
-  descripcion="Fotografía y cine de bodas de ALTAR: bodas, sesiones antes del sí y fotogramas de video."
+  descripcion="Fotografía y cine de bodas de ALTAR: la boda completa de Sheyla & José, una selección de bodas, Save the Date en video y sesiones antes del sí."
   actual="portafolio"
 >
   <section class="seccion apertura" aria-labelledby="titulo-pagina">
-    <div class="contenedor cabecera-seccion">
-      <span class="antetitulo">Portafolio</span>
-      <h1 id="titulo-pagina">Historias reales</h1>
-      <p>
-        Lo espontáneo, lo sincero y todo aquello que realmente importa. Una selección de bodas y sesiones fotografiadas y filmadas
-        por nuestro equipo.
-      </p>
+    <div class="contenedor">
+      <div class="cabecera-seccion">
+        <span class="antetitulo">Portafolio</span>
+        <h1 id="titulo-pagina">Historias reales</h1>
+        <p>
+          Lo espontáneo, lo sincero y todo aquello que realmente importa. Bodas y sesiones fotografiadas y filmadas por nuestro
+          equipo, en cuatro capítulos.
+        </p>
+      </div>
       <nav aria-label="Secciones del portafolio">
-        <ul class="saltos">
-          <li><a href="#bodas">Bodas</a></li>
-          <li><a href="#antes-del-si">Antes del sí</a></li>
-          <li><a href="#cine">Cine · Save the Date</a></li>
-        </ul>
+        <ol class="indice-portafolio">
+          {
+            indice.map((s, i) => (
+              <li>
+                <a href={`#${s.id}`}>
+                  <span class="indice-portafolio__num">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="indice-portafolio__titulo">{s.titulo}</span>
+                  <span class="indice-portafolio__detalle">{s.detalle}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
       </nav>
     </div>
   </section>
 
-  <section id="bodas" class="seccion seccion--compacta" aria-labelledby="titulo-bodas">
+  <HistoriaRevista numero={num('sheyla-jose')} />
+
+  <section id="bodas" class="seccion capitulo-portafolio" aria-labelledby="titulo-bodas">
     <div class="contenedor">
-      <h2 id="titulo-bodas" class="titulo-galeria">Bodas</h2>
+      <header class="cabecera-capitulo">
+        <span class="cabecera-capitulo__num" aria-hidden="true">{num('bodas')}</span>
+        <div>
+          <span class="antetitulo">Selección</span>
+          <h2 id="titulo-bodas">Bodas</h2>
+          <p>Ceremonias, retratos y detalles de distintas bodas: lo que pasa cuando nadie posa.</p>
+        </div>
+      </header>
       <div class="galeria">
         {
           galeriaBodas.map((f) => (
@@ -47,9 +76,53 @@ const tamGaleria = '(min-width: 70rem) 400px, (min-width: 40rem) 50vw, 100vw';
     </div>
   </section>
 
-  <section id="antes-del-si" class="seccion seccion--compacta" aria-labelledby="titulo-antes">
+  <section id="cine" class="seccion seccion--oscura capitulo-portafolio" aria-labelledby="titulo-cine">
     <div class="contenedor">
-      <h2 id="titulo-antes" class="titulo-galeria">Antes del sí</h2>
+      <header class="cabecera-capitulo">
+        <span class="cabecera-capitulo__num" aria-hidden="true">{num('cine')}</span>
+        <div>
+          <span class="antetitulo">Cine</span>
+          <h2 id="titulo-cine">Save the Date</h2>
+          <p>
+            Cada experiencia de boda incluye una película y un tráiler. Aquí, cuatro Save the Date: el anuncio de la fecha contado
+            como una pequeña película.
+          </p>
+        </div>
+      </header>
+
+      <div class="peliculas">
+        {peliculas.map((p) => <PeliculaInstagram pelicula={p} />)}
+      </div>
+
+      {
+        urlInstagram && (
+          <p class="mas-centrado">
+            <a class="boton boton--linea" href={urlInstagram} target="_blank" rel="noopener">
+              Más historias en Instagram
+            </a>
+          </p>
+        )
+      }
+
+      <div class="pendiente-cine">
+        <Pendiente titulo="Películas de boda pendientes">
+          Por ahora solo hay cuatro Save the Date. Faltan películas y tráileres de boda; con sus archivos originales se verían
+          aquí mismo, a su calidad real.
+        </Pendiente>
+      </div>
+    </div>
+  </section>
+
+  <section id="antes-del-si" class="seccion seccion--suave capitulo-portafolio" aria-labelledby="titulo-antes">
+    <div class="contenedor">
+      <header class="cabecera-capitulo">
+        <span class="cabecera-capitulo__num" aria-hidden="true">{num('antes-del-si')}</span>
+        <div>
+          <span class="antetitulo">Sesiones</span>
+          <h2 id="titulo-antes">Antes del sí</h2>
+          <p>Compromiso, preboda y destino: la pareja antes del gran día, sin prisa y a su manera.</p>
+        </div>
+      </header>
       <div class="galeria">
         {
           galeriaAntesDelSi.map((f) => (
@@ -59,58 +132,15 @@ const tamGaleria = '(min-width: 70rem) 400px, (min-width: 40rem) 50vw, 100vw';
           ))
         }
       </div>
-      <p class="mas">
-        <a class="enlace" href="/antes-del-si/">Ver sesiones antes del sí</a>
+      <p class="mas-centrado">
+        <a class="boton boton--linea" href="/antes-del-si/">Ver sesiones antes del sí</a>
       </p>
-    </div>
-  </section>
-
-  <section id="cine" class="seccion seccion--oscura" aria-labelledby="titulo-cine">
-    <div class="contenedor">
-      <div class="cabecera-seccion">
-        <span class="antetitulo">Cine</span>
-        <h2 id="titulo-cine">Historias en movimiento</h2>
-        <p>
-          Cada experiencia de boda incluye una película y un tráiler. Aquí, dos Save the Date: el anuncio de la fecha contado
-          como una pequeña película.
-        </p>
-      </div>
-
-      <div class="peliculas">
-        {peliculas.map((p) => <PeliculaInstagram pelicula={p} />)}
-      </div>
-
-      {
-        urlInstagram && (
-          <p class="mas-instagram">
-            <a class="boton boton--linea" href={urlInstagram} target="_blank" rel="noopener">
-              Más historias en Instagram
-            </a>
-          </p>
-        )
-      }
-
-      <h3 class="titulo-fotogramas">Fotogramas</h3>
-      <div class="fotogramas">
-        {
-          fotogramas.map((f) => (
-            <figure>
-              <Foto foto={f} sizes="(min-width: 60rem) 600px, 100vw" anchos={[600, 900, 1200]} />
-            </figure>
-          ))
-        }
-      </div>
-      <div class="pendiente-cine">
-        <Pendiente titulo="Películas de boda pendientes">
-          Por ahora solo hay dos Save the Date de Instagram. Faltan películas y tráileres de boda; con los archivos originales
-          se verían a su calidad real y sin la interfaz de Instagram.
-        </Pendiente>
-      </div>
     </div>
   </section>
 
   <section class="seccion" aria-labelledby="titulo-consulta">
     <div class="contenedor cabecera-seccion centrado consulta">
+      <span class="antetitulo">Su turno</span>
       <h2 id="titulo-consulta">¿Su historia es la siguiente?</h2>
       <a class="boton" href="/contacto/">Consultar fecha</a>
     </div>
@@ -118,47 +148,93 @@ const tamGaleria = '(min-width: 70rem) 400px, (min-width: 40rem) 50vw, 100vw';
 </Base>
 
 <style>
+  /* ------------------------------------------------------------- Apertura */
   .apertura {
-    padding-bottom: clamp(2rem, 4vw, 3rem);
+    padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
   }
 
-  .apertura .cabecera-seccion {
-    margin-bottom: 0;
-  }
-
-  .saltos {
+  .indice-portafolio {
     list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--linea);
   }
 
-  .saltos a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+  .indice-portafolio a {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 1.25rem 1.25rem 1.5rem 0;
+    border-bottom: 1px solid var(--linea);
+    text-decoration: none;
+    color: var(--texto);
+    transition: color 0.2s ease;
+  }
+
+  .indice-portafolio a:hover {
+    color: var(--marron);
+  }
+
+  .indice-portafolio__num {
+    font-family: var(--display);
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--marron);
+  }
+
+  .indice-portafolio__titulo {
+    margin-top: 0.5rem;
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    text-decoration: none;
-    border-bottom: 1px solid var(--marron);
   }
 
-  .seccion--compacta {
-    padding-block: clamp(2rem, 5vw, 3.5rem);
+  .indice-portafolio__detalle {
+    font-size: 0.9rem;
+    color: var(--texto-suave);
   }
 
-  .titulo-galeria {
-    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--linea);
+  /* ----------------------------------------- Cabecera común de capítulos */
+  .capitulo-portafolio {
+    scroll-margin-top: 4rem;
   }
 
-  .mas {
-    margin-top: 1.5rem;
+  .cabecera-capitulo {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: start;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    padding-top: clamp(1.25rem, 2.5vw, 2rem);
+    border-top: 1px solid var(--linea);
   }
 
+  .cabecera-capitulo__num {
+    font-family: var(--display);
+    font-size: clamp(2.75rem, 2rem + 3vw, 5rem);
+    line-height: 0.9;
+    color: var(--beige);
+  }
+
+  .cabecera-capitulo h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  .cabecera-capitulo p {
+    max-width: 44rem;
+    margin: 0;
+    color: var(--texto-suave);
+  }
+
+  .cabecera-capitulo .antetitulo {
+    margin-bottom: 0.6rem;
+  }
+
+  /* --------------------------------------------------------------- Varios */
   .peliculas {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
@@ -166,16 +242,10 @@ const tamGaleria = '(min-width: 70rem) 400px, (min-width: 40rem) 50vw, 100vw';
     align-items: start;
   }
 
-  .mas-instagram {
+  .mas-centrado {
     display: flex;
     justify-content: center;
     margin-top: clamp(2rem, 4vw, 3rem);
-  }
-
-  .titulo-fotogramas {
-    margin: clamp(3.5rem, 7vw, 5rem) 0 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--linea);
   }
 
   .pendiente-cine {
@@ -184,5 +254,18 @@ const tamGaleria = '(min-width: 70rem) 400px, (min-width: 40rem) 50vw, 100vw';
 
   .consulta {
     margin-bottom: 0;
+  }
+
+  @media (min-width: 52rem) {
+    .indice-portafolio {
+      grid-template-columns: repeat(4, 1fr);
+      column-gap: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .indice-portafolio a {
+      transition: none;
+    }
   }
 </style>

@@ -1,0 +1,358 @@
+---
+// Una boda completa contada como revista: cada capítulo es un pliego (foto grande + página
+// crema con texto y una foto pequeña), seguido de sus páginas interiores.
+import FondoGrano from './FondoGrano.astro';
+import Foto from './Foto.astro';
+import { aperturaSheylaJose as ap, sheylaJose } from '../data/sheylaJose';
+
+interface Props {
+  /** Número de capítulo dentro del portafolio. */
+  numero?: string;
+}
+const { numero = '01' } = Astro.props;
+
+const dos = (n: number) => String(n).padStart(2, '0');
+const enApertura = new Set([ap.grande, ap.detalle]);
+
+const tamGrande = '(min-width: 52rem) 50vw, 100vw';
+const tamDetalle = '(min-width: 52rem) 22rem, 70vw';
+const tamInterior = '(min-width: 70rem) 340px, (min-width: 40rem) 33vw, 50vw';
+---
+
+<section id="sheyla-jose" class="revista" aria-labelledby="titulo-sheyla-jose">
+  <FondoGrano foto={ap.fondo} />
+
+  <div class="contenedor revista__cuerpo">
+    <header class="revista__marca">
+      <span class="revista__marca-num" aria-hidden="true">{numero}</span>
+      <span class="revista__marca-texto">Historia destacada</span>
+    </header>
+
+    <article class="pliego">
+      <div class="pliego__foto">
+        <Foto foto={ap.grande} sizes={tamGrande} anchos={[600, 900, 1200]} />
+        <p class="pliego__pie">ALTAR <span>/</span> <em>Una boda completa</em></p>
+      </div>
+      <div class="pliego__pagina">
+        <p class="pliego__lomo" aria-hidden="true">Sheyla &amp; José</p>
+        <div class="pliego__texto">
+          <span class="pliego__etiqueta">Una boda completa</span>
+          <h2 id="titulo-sheyla-jose">Sheyla &amp; José</h2>
+          <p>
+            Del prewedding a la última canción de la fiesta: cuarenta momentos de una misma historia, contados en el orden en
+            que se vivieron.
+          </p>
+          <nav aria-label="Capítulos de la boda de Sheyla y José">
+            <ol class="indice">
+              {
+                sheylaJose.map((c, i) => (
+                  <li>
+                    <a href={`#sj-${c.id}`}>
+                      <span>{dos(i + 1)}</span>
+                      {c.titulo}
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </nav>
+        </div>
+        <figure class="pliego__detalle">
+          <Foto foto={ap.detalle} sizes={tamDetalle} anchos={[400, 700]} />
+        </figure>
+        <span class="pliego__folio">[01]</span>
+      </div>
+    </article>
+
+    {
+      sheylaJose.map((c, i) => {
+        const interior = c.fotos.filter((f, n) => n !== c.portada && n !== c.detalle && !enApertura.has(f));
+        return (
+          <article class="capitulo" id={`sj-${c.id}`} aria-labelledby={`sj-titulo-${c.id}`}>
+            <div class:list={['pliego', { 'pliego--inverso': i % 2 === 0 }]}>
+              <div class="pliego__foto">
+                <Foto foto={c.fotos[c.portada]} sizes={tamGrande} anchos={[600, 900, 1200]} />
+                <p class="pliego__pie">
+                  Sheyla &amp; José <span>/</span> <em>{c.titulo}</em>
+                </p>
+              </div>
+              <div class="pliego__pagina">
+                <p class="pliego__lomo" aria-hidden="true">
+                  Capítulo {dos(i + 1)}
+                </p>
+                <div class="pliego__texto">
+                  <span class="pliego__numero" aria-hidden="true">
+                    {dos(i + 1)}
+                  </span>
+                  <h3 id={`sj-titulo-${c.id}`}>{c.titulo}</h3>
+                  <p>{c.texto}</p>
+                </div>
+                <figure class="pliego__detalle">
+                  <Foto foto={c.fotos[c.detalle]} sizes={tamDetalle} anchos={[400, 700]} />
+                </figure>
+                <span class="pliego__folio">[{dos(i + 2)}]</span>
+              </div>
+            </div>
+
+            <div class="interior">
+              {interior.map((f) => (
+                <figure>
+                  <Foto foto={f} sizes={tamInterior} anchos={[400, 700]} />
+                </figure>
+              ))}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+
+<style>
+  .revista {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(3rem, 8vw, 7rem);
+    background: var(--negro);
+    color: var(--carbon);
+  }
+
+  .revista__cuerpo {
+    display: grid;
+    gap: clamp(3.5rem, 9vw, 7.5rem);
+  }
+
+  /* Marca de capítulo del portafolio, sobre el fondo oscuro */
+  .revista__marca {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    margin-bottom: calc(clamp(1.25rem, 3vw, 2rem) - clamp(3.5rem, 9vw, 7.5rem));
+    padding-top: clamp(1.25rem, 2.5vw, 2rem);
+    border-top: 1px solid rgb(214 201 182 / 0.22);
+  }
+
+  .revista__marca-num {
+    font-family: var(--display);
+    font-size: clamp(2.75rem, 2rem + 3vw, 5rem);
+    line-height: 0.9;
+    color: var(--beige);
+  }
+
+  .revista__marca-texto {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--beige);
+  }
+
+  /* ---------------------------------------------------------------- Pliego */
+  .pliego {
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--marfil);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.25),
+      0 40px 90px -20px rgb(0 0 0 / 0.65);
+  }
+
+  .pliego__foto {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--carbon);
+  }
+
+  .pliego__foto::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 30%;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent);
+    pointer-events: none;
+  }
+
+  .pliego__pie {
+    position: absolute;
+    left: clamp(1rem, 2.5vw, 1.75rem);
+    bottom: clamp(0.9rem, 2vw, 1.4rem);
+    z-index: 1;
+    margin: 0;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: rgb(243 242 237 / 0.88);
+  }
+
+  .pliego__pie span {
+    margin-inline: 0.35rem;
+    opacity: 0.6;
+  }
+
+  .pliego__pagina {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(3.25rem, 6vw, 4.75rem) clamp(2.75rem, 5vw, 3.75rem) clamp(1.5rem, 4.5vw, 3.5rem);
+  }
+
+  .pliego__lomo {
+    position: absolute;
+    top: clamp(1.5rem, 3.5vw, 2.5rem);
+    right: clamp(1rem, 2.2vw, 1.6rem);
+    margin: 0;
+    writing-mode: vertical-rl;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+    color: var(--carbon);
+  }
+
+  .pliego__texto {
+    max-width: 30rem;
+  }
+
+  .pliego__texto p {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.75;
+    color: var(--carbon);
+  }
+
+  .pliego__etiqueta {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .pliego__texto :is(h2, h3) {
+    margin: 0 0 1.1rem;
+    font-size: clamp(1.9rem, 1.3rem + 2vw, 2.9rem);
+    line-height: 1.05;
+    color: var(--negro);
+  }
+
+  .pliego__numero {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--display);
+    font-size: clamp(2.6rem, 2rem + 2.5vw, 4rem);
+    line-height: 1;
+    color: var(--beige);
+  }
+
+  .indice {
+    list-style: none;
+    display: grid;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    border-top: 1px solid rgb(55 50 44 / 0.18);
+  }
+
+  .indice a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    min-height: 2.6rem;
+    padding-top: 0.75rem;
+    border-bottom: 1px solid rgb(55 50 44 / 0.18);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--carbon);
+    transition: color 0.2s ease, padding 0.2s ease;
+  }
+
+  .indice a:hover {
+    padding-left: 0.4rem;
+    color: var(--marron);
+  }
+
+  .indice span {
+    font-family: var(--display);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--marron);
+  }
+
+  .pliego__detalle {
+    width: min(72%, 22rem);
+    margin: auto 0 0;
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45);
+  }
+
+  .pliego__folio {
+    position: absolute;
+    right: clamp(1rem, 2.2vw, 1.6rem);
+    bottom: clamp(1rem, 2.2vw, 1.5rem);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: var(--carbon);
+  }
+
+  /* ---------------------------------------------------- Páginas interiores */
+  .capitulo {
+    display: grid;
+    gap: clamp(0.5rem, 1vw, 0.75rem);
+    scroll-margin-top: 5rem;
+  }
+
+  .interior {
+    columns: 3 13rem;
+    column-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    padding: clamp(1rem, 3vw, 2.25rem);
+    background: var(--marfil);
+    box-shadow: 0 40px 90px -20px rgb(0 0 0 / 0.65);
+  }
+
+  .interior figure {
+    margin: 0 0 clamp(0.75rem, 1.5vw, 1.25rem);
+    break-inside: avoid;
+    background: var(--superficie);
+  }
+
+  @media (min-width: 52rem) {
+    .pliego {
+      grid-template-columns: 1.05fr 1fr;
+      min-height: clamp(36rem, 58vw, 50rem);
+    }
+
+    .pliego__foto {
+      aspect-ratio: auto;
+    }
+
+    .pliego--inverso .pliego__foto {
+      order: 2;
+    }
+
+    /* En la página izquierda, lomo y folio van al borde exterior */
+    .pliego--inverso .pliego__pagina {
+      padding-left: clamp(3.25rem, 6vw, 4.75rem);
+      padding-right: clamp(1.5rem, 4.5vw, 3.5rem);
+    }
+
+    .pliego--inverso :is(.pliego__lomo, .pliego__folio) {
+      right: auto;
+      left: clamp(1rem, 2.2vw, 1.6rem);
+    }
+
+    .pliego--inverso .pliego__lomo {
+      transform: rotate(180deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .indice a {
+      transition: none;
+    }
+  }
+</style>

@@ -1,133 +1,446 @@
 ---
+// El proceso contado como una carta de ALTAR a los novios: un pliego de apertura
+// (foto + primera hoja) y la hoja con los seis pasos, la firma y la posdata.
 import Base from '../layouts/Base.astro';
+import FondoGrano from '../components/FondoGrano.astro';
 import Foto from '../components/Foto.astro';
 import { proceso } from '../data/altar';
 import { fotos } from '../data/fotos';
+
+const romano = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+// Copias pegadas a la carta, como fotos que acompañan el sobre.
+const copias = [fotos.prebodaCalle, fotos.ceremoniaJardin, fotos.noviaVentanal];
 ---
 
 <Base
-  titulo="Proceso de trabajo"
-  descripcion="Cómo trabajamos: desde la primera conversación hasta la edición y entrega de su película y sus fotos."
+  titulo="Carta"
+  descripcion="Una carta para los novios: cómo trabajamos, desde la primera conversación hasta la edición y entrega de su película y sus fotos."
   actual="proceso"
 >
-  <section class="seccion" aria-labelledby="titulo-pagina">
-    <div class="contenedor proceso">
-      <div class="proceso__intro">
-        <span class="antetitulo">Proceso de trabajo</span>
-        <h1 id="titulo-pagina">De la primera conversación a la entrega</h1>
-        <p>
-          Seis pasos para acompañarlos con calma: conocerlos, elegir juntos la cobertura, prepararnos con ustedes y estar presentes
-          el gran día.
-        </p>
-        <div class="proceso__foto">
-          <Foto foto={fotos.esposCipreses} prioridad sizes="(min-width: 60rem) 38vw, 100vw" anchos={[480, 800, 1200]} />
+  <section class="carta" aria-labelledby="titulo-pagina">
+    <FondoGrano foto={fotos.noviaVentanal} intensidad={0.38} />
+
+    <div class="contenedor carta__cuerpo">
+      <!-- Pliego de apertura -->
+      <article class="hoja-doble">
+        <div class="hoja-doble__foto">
+          <Foto foto={fotos.esposCipreses} prioridad sizes="(min-width: 52rem) 50vw, 100vw" anchos={[600, 900, 1200]} />
+          <p class="hoja-doble__pie">ALTAR <span>/</span> <em>Carta a los novios</em></p>
         </div>
-      </div>
 
-      <ol class="pasos">
-        {
-          proceso.map((p, i) => (
-            <li class="paso">
-              <span class="paso__num" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <div>
-                <h2 class="paso__titulo">{p.titulo}</h2>
-                <p>{p.texto}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+        <div class="hoja">
+          <p class="hoja__lomo" aria-hidden="true">Una carta para ustedes</p>
+          <header class="membrete">
+            <span class="membrete__marca">ALTAR</span>
+            <span class="membrete__linea">Fotografía y cine de bodas</span>
+          </header>
 
-  <section class="seccion seccion--oscura" aria-labelledby="titulo-consulta">
-    <div class="contenedor cabecera-seccion centrado consulta">
-      <span class="antetitulo">Paso uno</span>
-      <h2 id="titulo-consulta">Conversemos</h2>
-      <p>Cuéntennos la fecha y el lugar de su boda, y qué les gustaría que contemos.</p>
-      <a class="boton" href="/contacto/">Consultar fecha</a>
+          <div class="hoja__texto">
+            <p class="saludo">Queridos novios:</p>
+            <h1 id="titulo-pagina">De la primera conversación a la entrega</h1>
+            <p>
+              Nos hace mucha ilusión que nos permitan acompañarlos en un día tan especial. Queremos que se sientan en confianza con
+              nosotros, que disfruten cada momento y que vivan este proceso con la tranquilidad de saber que estamos cuidando cada
+              detalle.
+            </p>
+            <p>
+              Hemos preparado seis etapas para recorrer este camino juntos, desde nuestra primera conversación hasta que tengan su
+              historia en sus manos.
+            </p>
+          </div>
+
+          <a class="hoja__seguir" href="#pasos">
+            Seguir leyendo <span aria-hidden="true">↓</span>
+          </a>
+          <span class="hoja__folio">[01]</span>
+        </div>
+      </article>
+
+      <!-- Hoja con los pasos -->
+      <article class="hoja hoja--carta" id="pasos" aria-labelledby="titulo-pasos">
+        <p class="hoja__lomo" aria-hidden="true">Seis etapas</p>
+        <h2 id="titulo-pasos" class="visualmente-oculto">Los seis pasos</h2>
+
+        <div class="carta__columnas">
+          <ol class="pasos">
+            {
+              proceso.map((p, i) => (
+                <li class="paso">
+                  <span class="paso__num" aria-hidden="true">
+                    {romano[i]}.
+                  </span>
+                  <div>
+                    <h3 class="paso__titulo">{p.titulo}</h3>
+                    <p>{p.texto}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+
+          <div class="copias" aria-label="Fotos de nuestro trabajo" role="group">
+            {
+              copias.map((f) => (
+                <figure class="copia">
+                  <Foto foto={f} sizes="(min-width: 60rem) 15rem, 45vw" anchos={[300, 500]} />
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+
+        <footer class="despedida">
+          <div class="firma">
+            <p class="firma__cierre">Con cariño,</p>
+            <p class="firma__nombre">ALTAR</p>
+            <p class="firma__cargo">Fotografía y cine de bodas</p>
+          </div>
+
+          <div class="posdata">
+            <p>
+              <strong>P. D.</strong> El primer paso es el más sencillo: cuéntennos la fecha y el lugar de su boda, y qué les gustaría
+              que contemos. Les respondemos con la disponibilidad.
+            </p>
+            <a class="boton" href="/contacto/">Consultar fecha</a>
+          </div>
+        </footer>
+
+        <span class="hoja__folio">[02]</span>
+      </article>
     </div>
   </section>
 </Base>
 
 <style>
-  .proceso {
+  .carta {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(2.5rem, 7vw, 6rem) clamp(3.5rem, 9vw, 7.5rem);
+    background: var(--negro);
+    color: var(--carbon);
+  }
+
+  .carta__cuerpo {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(3rem, 7vw, 7rem);
-    align-items: start;
+    gap: clamp(2.5rem, 7vw, 5.5rem);
   }
 
-  .proceso__intro {
+  /* --------------------------------------------------------------- Hojas */
+  .hoja-doble {
     display: grid;
-    gap: 1.5rem;
-    position: sticky;
-    top: calc(var(--cabecera) + 2rem);
+    background: var(--marfil);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.25),
+      0 40px 90px -20px rgb(0 0 0 / 0.65);
   }
 
-  .proceso__intro .antetitulo {
-    margin-bottom: -0.5rem;
-  }
-
-  .proceso__intro p {
-    max-width: 44ch;
-    color: var(--texto-suave);
-  }
-
-  .proceso__foto {
-    aspect-ratio: 4 / 3;
+  .hoja-doble__foto {
+    position: relative;
+    aspect-ratio: 4 / 5;
     overflow: hidden;
-    margin-top: 0.5rem;
-    background: var(--superficie);
+    background: var(--carbon);
+  }
+
+  .hoja-doble__foto::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 30%;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent);
+    pointer-events: none;
+  }
+
+  .hoja-doble__pie {
+    position: absolute;
+    left: clamp(1rem, 2.5vw, 1.75rem);
+    bottom: clamp(0.9rem, 2vw, 1.4rem);
+    z-index: 1;
+    margin: 0;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: rgb(243 242 237 / 0.88);
+  }
+
+  .hoja-doble__pie span {
+    margin-inline: 0.35rem;
+    opacity: 0.6;
+  }
+
+  .hoja {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 4vw, 2.75rem);
+    padding: clamp(2rem, 5vw, 3.75rem) clamp(3.25rem, 6vw, 4.75rem) clamp(3rem, 5vw, 4rem) clamp(1.5rem, 4.5vw, 3.75rem);
+    background: var(--marfil);
+  }
+
+  .hoja--carta {
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.25),
+      0 40px 90px -20px rgb(0 0 0 / 0.65);
+  }
+
+  .hoja__lomo {
+    position: absolute;
+    top: clamp(1.5rem, 3.5vw, 2.5rem);
+    right: clamp(1rem, 2.2vw, 1.6rem);
+    margin: 0;
+    writing-mode: vertical-rl;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+  }
+
+  .hoja__folio {
+    position: absolute;
+    right: clamp(1rem, 2.2vw, 1.6rem);
+    bottom: clamp(1rem, 2.2vw, 1.5rem);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* Membrete */
+  .membrete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgb(55 50 44 / 0.18);
+  }
+
+  .membrete__marca {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    letter-spacing: 0.42em;
+    color: var(--negro);
+  }
+
+  .membrete__linea {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .hoja__texto {
+    max-width: 32rem;
+  }
+
+  .saludo {
+    margin: 0 0 1rem;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--marron);
+  }
+
+  .hoja__texto h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.1rem);
+    line-height: 1.05;
+    color: var(--negro);
+  }
+
+  .hoja__texto p:not(.saludo) {
+    max-width: 38ch;
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--carbon);
+  }
+
+  .hoja__seguir {
+    align-self: flex-start;
+    margin-top: auto;
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid var(--marron);
+    color: var(--carbon);
+  }
+
+  .hoja__seguir:hover {
+    color: var(--marron);
+  }
+
+  /* ---------------------------------------------------------------- Pasos */
+  .carta__columnas {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
   }
 
   .pasos {
     list-style: none;
-    counter-reset: paso;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+    margin: 0;
+    padding: 0;
   }
 
   .paso {
     display: grid;
-    grid-template-columns: 4.5rem 1fr;
-    gap: 1rem;
-    padding-block: clamp(1.75rem, 3vw, 2.5rem);
-    border-top: 1px solid var(--linea);
-  }
-
-  .paso:last-child {
-    border-bottom: 1px solid var(--linea);
+    grid-template-columns: 3rem 1fr;
+    gap: 0.75rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(55 50 44 / 0.18);
   }
 
   .paso__num {
     font-family: var(--display);
-    font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem);
-    line-height: 1;
+    font-size: 1.35rem;
+    line-height: 1.2;
     color: var(--marron);
   }
 
   .paso__titulo {
-    margin-bottom: 0.5rem;
-    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+    margin: 0 0 0.45rem;
+    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem);
+    color: var(--negro);
   }
 
   .paso p {
-    max-width: 46ch;
-    color: var(--texto-suave);
+    max-width: 36ch;
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: var(--carbon);
   }
 
-  .consulta {
-    margin-bottom: 0;
+  /* Copias de fotos pegadas a la carta */
+  .copias {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-block: 0.5rem 1rem;
   }
 
-  @media (max-width: 59.99rem) {
-    .proceso {
-      grid-template-columns: 1fr;
+  .copia {
+    width: min(32%, 11rem);
+    margin: 0;
+    padding: 0.45rem 0.45rem 1.4rem;
+    background: #fbfaf6;
+    box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.5);
+  }
+
+  .copia :global(.foto) {
+    aspect-ratio: 4 / 5;
+  }
+
+  .copia:nth-child(1) {
+    transform: rotate(-4deg);
+  }
+
+  .copia:nth-child(2) {
+    transform: rotate(2.5deg) translateY(0.75rem);
+  }
+
+  .copia:nth-child(3) {
+    transform: rotate(-1.5deg);
+  }
+
+  /* ---------------------------------------------------- Firma y posdata */
+  .despedida {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3rem);
+    padding-top: clamp(1.5rem, 3vw, 2rem);
+    border-top: 1px solid rgb(55 50 44 / 0.18);
+  }
+
+  .firma p {
+    margin: 0;
+  }
+
+  .firma__cierre {
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--marron);
+  }
+
+  .firma__nombre {
+    margin-top: 0.5rem !important;
+    font-family: var(--display);
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
+    letter-spacing: 0.35em;
+    color: var(--negro);
+  }
+
+  .firma__cargo {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .posdata {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    max-width: 30rem;
+  }
+
+  .posdata p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.75;
+  }
+
+  .posdata strong {
+    font-family: var(--display);
+    font-weight: 400;
+    color: var(--marron);
+  }
+
+  @media (min-width: 52rem) {
+    .hoja-doble {
+      grid-template-columns: 1.05fr 1fr;
+      min-height: clamp(36rem, 58vw, 48rem);
     }
 
-    .proceso__intro {
-      position: static;
+    .hoja-doble__foto {
+      aspect-ratio: auto;
+    }
+
+    .despedida {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .carta__columnas {
+      grid-template-columns: 1fr 15rem;
+      align-items: start;
+    }
+
+    .copias {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding-top: 1.5rem;
+    }
+
+    .copia {
+      width: 12rem;
+    }
+
+    .copia + .copia {
+      margin-top: -4.5rem;
+    }
+
+    .copia:nth-child(2) {
+      transform: rotate(4deg) translateX(1rem);
     }
   }
 </style>
