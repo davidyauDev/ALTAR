@@ -40,6 +40,11 @@ import destinoBosque from '../assets/fotos/destino-bosque.jpg';
 import destinoCallejon from '../assets/fotos/destino-callejon.jpg';
 import destinoEscalinata from '../assets/fotos/destino-escalinata.jpg';
 import destinoCabana from '../assets/fotos/destino-cabana.jpg';
+// Fotogramas de los Save the Date en video (1920 × 1080): Huancaya y el anillo de una pedida.
+import huancayaCabana from '../assets/fotos/destino-huancaya-cabana.jpg';
+import huancayaVentana from '../assets/fotos/destino-huancaya-ventana.jpg';
+import huancayaAbrazo from '../assets/fotos/destino-huancaya-abrazo.jpg';
+import engAnillo from '../assets/fotos/engagement-anillo-compromiso.jpg';
 // Mosaico de 32 parejas de la galería (generado con originales/mosaico.py).
 import mosaicoParejas from '../assets/fotos/mosaico-parejas.jpg';
 
@@ -88,6 +93,10 @@ export const fotos = {
   destinoCallejon: f(destinoCallejon, 'Pareja en un callejón de muros blancos con faroles y macetas'),
   destinoEscalinata: f(destinoEscalinata, 'Pareja sentada en una escalinata de piedra junto a una reja'),
   destinoCabana: f(destinoCabana, 'Cabaña con la luz encendida en medio de un bosque frondoso'),
+  huancayaCabana: f(huancayaCabana, 'Pareja sentada frente a una cabaña de madera en medio de un bosque, tomados de las manos'),
+  huancayaVentana: f(huancayaVentana, 'Pareja sentada en un tronco del bosque, vista a través de la ventana de una cabaña; él le ofrece una flor'),
+  huancayaAbrazo: f(huancayaAbrazo, 'Pareja abrazada frente con frente junto a un árbol, en un bosque con una cabaña al fondo'),
+  engAnillo: f(engAnillo, 'Primer plano de una mano con el anillo de compromiso'),
   mosaicoParejas: f(mosaicoParejas, 'Mosaico de pequeñas fotos de muchas parejas distintas fotografiadas por ALTAR'),
 } satisfies Record<string, Foto>;
 
@@ -110,21 +119,6 @@ export const galeriaBodas: Foto[] = [
   fotos.detallesRamo,
   fotos.noviaLago,
   fotos.noviaVeloCampo,
-];
-
-export const galeriaAntesDelSi: Foto[] = [
-  fotos.engPedida,
-  fotos.prebodaPlaya,
-  fotos.destinoVolcan,
-  fotos.engPaseo,
-  fotos.prebodaTocador,
-  fotos.destinoCallejon,
-  fotos.parejaIntimidad,
-  fotos.prebodaAuto,
-  fotos.destinoEscalinata,
-  fotos.engAbrazo,
-  fotos.montanaPareja,
-  fotos.prebodaCalle,
 ];
 
 export const fotogramas: Foto[] = [fotos.stdTorre, fotos.stdCalle, fotos.stdMuro, fotos.stdVolcan];

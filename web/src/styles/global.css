@@ -263,7 +263,23 @@ ol {
   transition:
     background-color 0.25s ease,
     color 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+
+/* Al pasar, el botón se levanta apenas; al pulsarlo, se hunde */
+@media (hover: hover) {
+  .boton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -12px rgb(23 24 19 / 0.55);
+  }
+}
+
+.boton:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+  transition-duration: 0.08s;
 }
 
 .boton:hover {
@@ -327,8 +343,34 @@ ol {
   text-transform: uppercase;
   text-decoration: none;
   color: var(--texto);
-  border-bottom: 1px solid currentColor;
+  /* El subrayado es un trazo que se borra y se vuelve a escribir al pasar */
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   padding-block: 0.35rem;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .enlace:hover {
+    animation: trazo 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+@keyframes trazo {
+  0% {
+    background-position: 100% 100%;
+    background-size: 100% 1px;
+  }
+  45% {
+    background-position: 100% 100%;
+    background-size: 0 1px;
+  }
+  55% {
+    background-position: 0 100%;
+    background-size: 0 1px;
+  }
+  100% {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
 }
 
 .enlace::after {
@@ -401,7 +443,8 @@ ol {
 
 /* -------------------------------------------------------------------------- */
 /* Transición entre páginas (View Transitions nativas, sin JavaScript)        */
-/* La página nueva aparece con un fundido; la cabecera se queda quieta.       */
+/* La página nueva se posa sobre la anterior, como una hoja que se da vuelta; */
+/* la cabecera y el botón de WhatsApp se quedan quietos.                      */
 /* Los navegadores sin soporte cambian de página como siempre.                */
 /* -------------------------------------------------------------------------- */
 
@@ -413,29 +456,42 @@ ol {
   view-transition-name: cabecera;
 }
 
+.wsp {
+  view-transition-name: whatsapp;
+}
+
+/* La anterior se aleja un poco y se oscurece, como la hoja de abajo */
 ::view-transition-old(root) {
-  animation: 0.3s ease both salida-pagina;
+  animation: 0.75s cubic-bezier(0.65, 0, 0.35, 1) both salida-pagina;
 }
 
+/* La nueva entra desde el borde derecho, con su canto sombreado */
 ::view-transition-new(root) {
-  animation: 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both entrada-pagina;
+  animation: 0.75s cubic-bezier(0.65, 0, 0.35, 1) both entrada-pagina;
+  filter: drop-shadow(-18px 0 24px rgb(23 24 19 / 0.28));
 }
 
-/* La cabecera no se anima: es la misma en todas las páginas */
-::view-transition-group(cabecera) {
+/* La cabecera y WhatsApp no se animan: son los mismos en todas las páginas */
+::view-transition-group(cabecera),
+::view-transition-group(whatsapp) {
   animation: none;
 }
 
 @keyframes salida-pagina {
   to {
-    opacity: 0;
+    opacity: 0.55;
+    transform: translateX(-4%) scale(0.98);
   }
 }
 
 @keyframes entrada-pagina {
   from {
-    opacity: 0;
-    transform: translateY(10px);
+    clip-path: inset(0 0 0 100%);
+    transform: translateX(6%);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
   }
 }
 

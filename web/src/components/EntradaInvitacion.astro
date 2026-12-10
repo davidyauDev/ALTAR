@@ -1,0 +1,256 @@
+---
+// Entrada del inicio: una invitación cerrada con sello de lacre que se abre,
+// deja subir la carta «Están invitados» y se funde en la portada.
+//
+// Solo se ve si Base puso la clase `invitacion` en <html> antes del primer
+// dibujo: la primera vez en la sesión y sin «reducir movimiento». La animación
+// es solo CSS (dura ~3 s y se retira sola); el script añade el salto con un
+// clic, una tecla o al desplazarse, y la quita del documento al terminar.
+---
+
+<div class="entrada" data-entrada aria-hidden="true">
+  <div class="sobre">
+    <div class="sobre__fondo"></div>
+    <div class="tarjeta">
+      <p class="tarjeta__marca">ALTAR</p>
+      <p class="tarjeta__titulo">Están invitados</p>
+      <p class="tarjeta__linea">Fotografía y cine de bodas</p>
+    </div>
+    <div class="sobre__bolsillo"></div>
+    <div class="sobre__tapa"></div>
+    <div class="sello"><span>A</span></div>
+  </div>
+  <p class="entrada__pista">Toquen para entrar</p>
+</div>
+
+<script>
+  const entrada = document.querySelector<HTMLElement>('[data-entrada]');
+  const html = document.documentElement;
+
+  if (entrada && html.classList.contains('invitacion')) {
+    try {
+      sessionStorage.setItem('altar-invitacion', 'vista');
+    } catch {
+      /* sin almacenamiento: se verá en cada visita, no pasa nada */
+    }
+
+    let cerrada = false;
+    const cerrar = () => {
+      if (cerrada) return;
+      cerrada = true;
+      html.classList.remove('invitacion');
+      entrada.remove();
+      quitarEscuchas();
+    };
+
+    const saltar = () => {
+      entrada.classList.add('entrada--saltar');
+      setTimeout(cerrar, 400);
+    };
+
+    const eventos = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const;
+    const quitarEscuchas = () => eventos.forEach((ev) => removeEventListener(ev, saltar));
+    eventos.forEach((ev) => addEventListener(ev, saltar, { once: true, passive: true }));
+
+    // Al terminar el fundido de salida (o por si el navegador no lo anima)
+    entrada.addEventListener('animationend', (e) => {
+      if (e.target === entrada) cerrar();
+    });
+    setTimeout(cerrar, 4200);
+  }
+</script>
+
+<style>
+  .entrada {
+    display: none;
+  }
+
+  :global(html.invitacion) .entrada {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2.5rem;
+    background: var(--negro);
+    cursor: pointer;
+    animation: entrada-salir 0.8s ease 2.9s forwards;
+  }
+
+  .entrada--saltar {
+    animation: entrada-salir 0.35s ease forwards !important;
+  }
+
+  /* El sobre ----------------------------------------------------------------- */
+
+  .sobre {
+    position: relative;
+    width: min(84vw, 26rem);
+    aspect-ratio: 3 / 2;
+    perspective: 900px;
+    animation: sobre-llega 0.6s ease both;
+  }
+
+  .sobre__fondo {
+    position: absolute;
+    inset: 0;
+    background: #cfc6b5;
+  }
+
+  .sobre__bolsillo {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: #ebe6db;
+    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .sobre__tapa {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 4;
+    height: 60%;
+    background: #e2dbcd;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    animation: tapa-abre 0.75s cubic-bezier(0.5, 0.05, 0.3, 1) 0.85s both;
+  }
+
+  /* Sello de lacre en la punta de la tapa */
+  .sello {
+    position: absolute;
+    top: calc(60% - 1.5rem);
+    left: 50%;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-left: -1.5rem;
+    border-radius: 50%;
+    background: #6f553f;
+    box-shadow:
+      inset 0 0 0 3px rgb(255 255 255 / 0.12),
+      0 2px 4px rgb(0 0 0 / 0.35);
+    animation: sello-rompe 0.45s ease 0.55s both;
+  }
+
+  .sello span {
+    font-family: var(--display);
+    font-size: 1.25rem;
+    color: var(--beige);
+  }
+
+  /* La carta: sube del bolsillo */
+  .tarjeta {
+    position: absolute;
+    inset: 5% 6% auto;
+    z-index: 1;
+    display: grid;
+    place-content: center;
+    gap: 0.4rem;
+    height: 88%;
+    background: #fbfaf6;
+    text-align: center;
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+    animation: tarjeta-sube 1s cubic-bezier(0.3, 0.6, 0.25, 1) 1.45s both;
+  }
+
+  .tarjeta p {
+    margin: 0;
+  }
+
+  .tarjeta__marca {
+    font-family: var(--display);
+    font-size: 0.75rem;
+    letter-spacing: 0.5em;
+    color: var(--marron);
+  }
+
+  .tarjeta__titulo {
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 1rem + 2vw, 2rem);
+    line-height: 1.1;
+    color: var(--negro);
+  }
+
+  .tarjeta__linea {
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--texto-suave);
+  }
+
+  .entrada__pista {
+    margin: 0;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgb(214 201 182 / 0.6);
+    animation: pista-aparece 0.8s ease 1.2s both;
+  }
+
+  /* Tiempos ------------------------------------------------------------------- */
+
+  @keyframes sobre-llega {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem) scale(0.96);
+    }
+  }
+
+  @keyframes sello-rompe {
+    0% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+    35% {
+      transform: scale(1.12) rotate(-6deg);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0.4) rotate(18deg);
+      opacity: 0;
+    }
+  }
+
+  /* Al pasar los 90°, la tapa queda detrás de la carta */
+  @keyframes tapa-abre {
+    0% {
+      transform: rotateX(0deg);
+      z-index: 4;
+      filter: brightness(1);
+    }
+    49% {
+      z-index: 4;
+    }
+    50% {
+      z-index: 0;
+      filter: brightness(0.8);
+    }
+    100% {
+      transform: rotateX(180deg);
+      z-index: 0;
+      filter: brightness(0.9);
+    }
+  }
+
+  @keyframes tarjeta-sube {
+    to {
+      transform: translateY(-52%);
+    }
+  }
+
+  @keyframes pista-aparece {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes entrada-salir {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+</style>

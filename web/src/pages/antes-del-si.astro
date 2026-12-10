@@ -1,8 +1,21 @@
 ---
+// Antes del sí contado como un libro: la apertura es una carta y cada sesión es un pliego
+// de libro abierto (láminas a la izquierda, capítulo a la derecha) sobre un mismo fondo.
 import Base from '../layouts/Base.astro';
+import CartaApertura from '../components/CartaApertura.astro';
+import FondoGrano from '../components/FondoGrano.astro';
 import Foto from '../components/Foto.astro';
-import { MOSTRAR_PRECIOS, otrosServicios, sesiones, soles } from '../data/altar';
+import PeliculaInstagram from '../components/PeliculaInstagram.astro';
+import { MOSTRAR_PRECIOS, otrosServicios, peliculas, sesiones, soles } from '../data/altar';
 import { fotos } from '../data/fotos';
+
+const romano = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+
+// Save the Date se muestra con un video real: el de Arequipa.
+const videoSaveTheDate = peliculas.find((p) => p.video && p.lugar === 'Arequipa') ?? peliculas.find((p) => p.video);
+
+// Números de página del libro: la carta es la página 1; cada pliego ocupa dos.
+const paginas = (i: number) => [2 + i * 2, 3 + i * 2];
 ---
 
 <Base
@@ -10,82 +23,147 @@ import { fotos } from '../data/fotos';
   descripcion="Engagement, preboda, Save the Date y sesiones de destino: video y fotografía antes de la boda."
   actual="antes-del-si"
 >
-  <section class="apertura" aria-labelledby="titulo-pagina">
-    <div class="apertura__foto">
-      <Foto foto={fotos.montanaPareja} prioridad sizes="(min-width: 60rem) 45vw, 100vw" />
-    </div>
-    <div class="apertura__texto">
-      <span class="antetitulo">Antes del sí</span>
-      <h1 id="titulo-pagina">La historia empieza antes de la boda</h1>
-      <p>
-        La pedida, la preboda y el anuncio de su fecha merecen su propio recuerdo. Sesiones de dos horas, en la ciudad o en un
-        destino especial para ustedes.
-      </p>
-      <nav aria-label="Sesiones">
-        <ul class="indice">
-          {sesiones.map((s) => <li><a href={`#${s.slug}`}>{s.nombre}</a></li>)}
-        </ul>
-      </nav>
-    </div>
-  </section>
+  <!-- Un solo fondo para la carta y los cuatro pliegos: sin cortes entre secciones -->
+  <div class="mesa">
+    <FondoGrano foto={fotos.prebodaCalle} intensidad={0.34} />
 
-  {
-    sesiones.map((s, i) => (
-      <section
-        id={s.slug}
-        class:list={['seccion', 'sesion', { 'seccion--suave': i % 2 === 1, 'sesion--cine': s.slug === 'save-the-date' }]}
-        aria-labelledby={`titulo-${s.slug}`}
-      >
-        <div class="contenedor sesion__rejilla">
-          <div class="sesion__texto">
-            <span class="antetitulo">{s.formato}</span>
-            <h2 id={`titulo-${s.slug}`}>{s.nombre}</h2>
-            <p class="sesion__desc">{s.descripcion}</p>
-            <ul class="lista-filete sesion__incluye" aria-label={`Incluye ${s.nombre}`}>
-              {s.incluye.map((x) => (
-                <li>{x}</li>
-              ))}
-            </ul>
-            <div class="sesion__pie">
-              {MOSTRAR_PRECIOS && (
-                <p class="sesion__precio">
-                  {s.precio === null ? (
-                    <span class="sesion__cotizar">Cotización según el proyecto</span>
+    <!-- Apertura como carta, igual que en Proceso y Experiencias -->
+    <section class="carta" aria-labelledby="titulo-pagina">
+      <div class="contenedor">
+        <CartaApertura
+          foto={fotos.montanaPareja}
+          encuadre="50% 82%"
+          pie="Antes del sí"
+          lomo="Sesiones de pareja"
+          membrete="Antes del sí"
+        >
+          <p class="saludo">Para ustedes:</p>
+          <h1 id="titulo-pagina">La historia empieza antes de la boda</h1>
+          <p>
+            La pedida, la preboda y el anuncio de su fecha merecen su propio recuerdo. Sesiones de dos horas en la ciudad, o una
+            experiencia completa en el destino que ustedes elijan.
+          </p>
+
+          <nav slot="final" aria-label="Sesiones">
+            <ol class="indice">
+              {
+                sesiones.map((s, i) => (
+                  <li>
+                    <a href={`#${s.slug}`}>
+                      <span class="indice__num" aria-hidden="true">
+                        {romano[i]}.
+                      </span>
+                      <span class="indice__nombre">{s.nombre}</span>
+                      <span class="indice__formato">{s.formato}</span>
+                      <span class="indice__flecha" aria-hidden="true">
+                        ↓
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </nav>
+        </CartaApertura>
+      </div>
+    </section>
+
+    <!-- Cada sesión, un pliego de libro abierto -->
+    {
+      sesiones.map((s, i) => {
+        const [izq, der] = paginas(i);
+        const esVideo = s.slug === 'save-the-date' && videoSaveTheDate;
+        return (
+          <section id={s.slug} class="capitulo" aria-labelledby={`titulo-${s.slug}`}>
+            <div class="contenedor">
+              <article class="libro">
+                {/* Página izquierda: láminas */}
+                <div class="pagina pagina--izquierda">
+                  <p class="pagina__cabeza" aria-hidden="true">
+                    ALTAR
+                  </p>
+
+                  {esVideo ? (
+                    <figure class="lamina lamina--video">
+                      <PeliculaInstagram pelicula={videoSaveTheDate} />
+                      <figcaption class="lamina__pie">
+                        Lámina {romano[i]} · {s.nombre} en video.{' '}
+                        <a href="/portafolio/#cine">Ver más en el portafolio</a>
+                      </figcaption>
+                    </figure>
                   ) : (
-                    <>
-                      <span class="visualmente-oculto">Precio: </span>
-                      {soles(s.precio)}
-                    </>
+                    <figure class="lamina">
+                      <div class:list={['lamina__fotos', { 'lamina__fotos--cine': s.fotosCine }]}>
+                        {s.fotos.map((f, j) => (
+                          <div class:list={['lamina__foto', { 'lamina__foto--principal': j === 0 }]}>
+                            <Foto
+                              foto={f}
+                              sizes={j === 0 ? '(min-width: 60rem) 30vw, 90vw' : '(min-width: 60rem) 15vw, 45vw'}
+                              anchos={[480, 800, 1200]}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <figcaption class="lamina__pie">
+                        Lámina {romano[i]} · {s.nombre}
+                      </figcaption>
+                    </figure>
                   )}
-                </p>
-              )}
-              <a class="boton" href={`/contacto/?experiencia=${s.slug}`}>
-                {s.precio === null || !MOSTRAR_PRECIOS ? 'Solicitar cotización' : `Consultar ${s.nombre}`}
-              </a>
-            </div>
-          </div>
 
-          <div class:list={['sesion__fotos', { 'sesion__fotos--cine': s.slug === 'save-the-date' }]}>
-            {s.fotos.map((f, j) => (
-              <figure class:list={['sesion__foto', { 'sesion__foto--principal': j === 0 }]}>
-                <Foto
-                  foto={f}
-                  sizes={j === 0 ? '(min-width: 60rem) 34vw, 100vw' : '(min-width: 60rem) 17vw, 50vw'}
-                  anchos={[480, 800, 1200]}
-                />
-              </figure>
-            ))}
-            {s.slug === 'save-the-date' && (
-              <p class="sesion__nota">
-                Fotogramas de video en formato panorámico.{' '}
-                <a href="/portafolio/#cine">Ver Save the Date en video</a>
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
-    ))
-  }
+                  <span class="pagina__folio" aria-hidden="true">
+                    {izq}
+                  </span>
+                </div>
+
+                {/* Página derecha: el capítulo */}
+                <div class="pagina pagina--derecha">
+                  <p class="pagina__cabeza" aria-hidden="true">
+                    Antes del sí
+                  </p>
+
+                  <div class="capitulo__texto">
+                    <p class="capitulo__numero">Capítulo {romano[i]}</p>
+                    <h2 id={`titulo-${s.slug}`}>{s.nombre}</h2>
+                    <p class="capitulo__formato">{s.formato}</p>
+                    <p class="capitulo__desc">{s.descripcion}</p>
+
+                    <p class="capitulo__subtitulo">Incluye</p>
+                    <ul class="capitulo__incluye" aria-label={`Incluye ${s.nombre}`}>
+                      {s.incluye.map((x) => (
+                        <li>{x}</li>
+                      ))}
+                    </ul>
+
+                    <div class="capitulo__pie">
+                      {MOSTRAR_PRECIOS && (
+                        <p class="capitulo__precio">
+                          {s.precio === null ? (
+                            <span class="capitulo__cotizar">Cotización según el proyecto</span>
+                          ) : (
+                            <>
+                              <span class="visualmente-oculto">Precio: </span>
+                              {soles(s.precio)}
+                            </>
+                          )}
+                        </p>
+                      )}
+                      <a class="boton" href={`/contacto/?experiencia=${s.slug}`}>
+                        {s.precio === null || !MOSTRAR_PRECIOS ? 'Solicitar cotización' : `Consultar ${s.nombre}`}
+                      </a>
+                    </div>
+                  </div>
+
+                  <span class="pagina__folio" aria-hidden="true">
+                    {der}
+                  </span>
+                </div>
+              </article>
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
 
   <section class="seccion seccion--oscura" aria-labelledby="titulo-otros">
     <div class="contenedor otros">
@@ -103,215 +181,481 @@ import { fotos } from '../data/fotos';
   </section>
 </Base>
 
-<style>
-  /* Apertura ---------------------------------------------------------------- */
+<script>
+  // Pasar la página: cada hoja se anima la primera vez que entra en pantalla.
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const paginas = document.querySelectorAll<HTMLElement>('.libro .pagina');
 
-  .apertura {
-    display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    min-height: min(calc(100svh - var(--cabecera)), 54rem);
+  if (!quieto && 'IntersectionObserver' in window) {
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('pasa');
+          observador.unobserve(e.target);
+        }
+      },
+      { threshold: 0, rootMargin: '0px 0px -12% 0px' },
+    );
+    paginas.forEach((p) => {
+      p.classList.add('por-pasar');
+      observador.observe(p);
+    });
   }
+</script>
 
-  .apertura__foto {
+<style>
+  /* Mesa: un solo fondo oscuro para la carta y los pliegos ------------------- */
+
+  .mesa {
     position: relative;
-    overflow: hidden;
+    isolation: isolate;
+    padding-bottom: clamp(3rem, 8vw, 6rem);
     background: var(--negro);
   }
 
-  .apertura__foto :global(picture) {
-    position: absolute;
-    inset: 0;
+  .carta {
+    padding-block: clamp(2.5rem, 7vw, 6rem) clamp(2rem, 5vw, 4rem);
   }
 
-  /* La pareja está en el tercio inferior de la foto */
-  .apertura__foto :global(img) {
-    object-position: 50% 82%;
-  }
-
-  .apertura__texto {
-    display: grid;
-    align-content: center;
-    justify-items: start;
-    gap: 1.5rem;
-    padding-block: clamp(3rem, 7vw, 6rem);
-    padding-inline: clamp(2rem, 5vw, 5rem) max(var(--margen), calc((100vw - var(--ancho)) / 2));
-  }
-
-  .apertura__texto .antetitulo {
-    margin-bottom: -0.5rem;
-  }
-
-  .apertura__texto p {
-    max-width: 42ch;
-    font-size: 1.1rem;
-    color: var(--texto-suave);
-  }
-
+  /* Índice de sesiones en la carta, como la lista de pasos de Proceso */
   .indice {
     list-style: none;
-    display: grid;
-    gap: 0;
-    margin-top: 0.5rem;
-    width: 100%;
-    max-width: 26rem;
+    margin: 0;
+    padding: 0;
+    max-width: 30rem;
   }
 
   .indice li {
-    border-top: 1px solid var(--linea);
+    border-top: 1px solid rgb(55 50 44 / 0.18);
   }
 
   .indice li:last-child {
-    border-bottom: 1px solid var(--linea);
+    border-bottom: 1px solid rgb(55 50 44 / 0.18);
   }
 
   .indice a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 3rem;
-    font-family: var(--display);
-    font-size: 1rem;
-    letter-spacing: 0.04em;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    column-gap: 0.75rem;
+    align-items: baseline;
+    padding-block: 0.85rem;
     text-decoration: none;
     color: var(--negro);
   }
 
-  .indice a::after {
-    content: '↓';
-    font-family: var(--sans);
+  .indice__num {
+    grid-row: span 2;
+    font-family: var(--display);
+    font-size: 1.15rem;
     color: var(--marron);
   }
 
-  .indice a:hover {
-    color: var(--marron);
+  .indice__nombre {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
   }
 
-  @media (max-width: 59.99rem) {
-    .apertura {
-      grid-template-columns: 1fr;
-      min-height: 0;
-    }
-
-    .apertura__foto {
-      aspect-ratio: 4 / 5;
-      max-height: 62svh;
-    }
-
-    .apertura__texto {
-      padding: 2.5rem var(--margen) 3.5rem;
-    }
-  }
-
-  /* Sesiones ---------------------------------------------------------------- */
-
-  .sesion__rejilla {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(2.5rem, 6vw, 6rem);
-    align-items: center;
-  }
-
-  .sesion:nth-of-type(odd) .sesion__texto {
-    order: 2;
-  }
-
-  .sesion__texto {
-    display: grid;
-    gap: 1.25rem;
-    justify-items: start;
-  }
-
-  .sesion__texto .antetitulo {
-    margin-bottom: -0.25rem;
-  }
-
-  .sesion__desc {
-    max-width: 46ch;
+  .indice__formato {
+    grid-column: 2;
+    font-size: 0.78rem;
     color: var(--texto-suave);
   }
 
-  .sesion__incluye {
-    width: 100%;
-    max-width: 30rem;
-    font-size: 0.97rem;
+  .indice__flecha {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding-left: 0.5rem;
+    color: var(--marron);
+    transition: transform 0.25s ease;
   }
 
-  .sesion__pie {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.25rem 2rem;
-    margin-top: 0.5rem;
+  .indice a:hover .indice__nombre {
+    color: var(--marron);
   }
 
-  .sesion__precio {
-    font-family: var(--display);
-    font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem);
-    letter-spacing: 0.04em;
-    color: var(--negro);
+  .indice a:hover .indice__flecha {
+    transform: translateY(3px);
   }
 
-  .sesion__cotizar {
-    display: block;
-    font-size: 1.1rem;
+  /* Pliego de libro abierto -------------------------------------------------- */
+
+  .capitulo {
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+    scroll-margin-top: 3.5rem;
   }
 
-  .sesion__fotos {
+  .libro {
+    position: relative;
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: clamp(0.6rem, 1.2vw, 1rem);
-    aspect-ratio: 6 / 5;
+    color: var(--carbon);
+    /* Canto de las hojas: varias páginas apiladas debajo del pliego */
+    box-shadow:
+      0 1px 0 #e4ddd0,
+      0 3px 0 #d9d1c2,
+      0 5px 0 #cfc6b5,
+      0 6px 2px rgb(0 0 0 / 0.35),
+      0 40px 90px -20px rgb(0 0 0 / 0.7);
   }
 
-  .sesion__foto {
+  .pagina {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(2.75rem, 5vw, 3.75rem) clamp(1.5rem, 4vw, 3.5rem) clamp(3rem, 5vw, 4rem);
+    background: var(--marfil);
+  }
+
+  /* El pliegue del centro: cada página se oscurece hacia el lomo */
+  .pagina--izquierda {
+    background: linear-gradient(to left, rgb(55 50 44 / 0.16), rgb(55 50 44 / 0.04) 1.5rem, transparent 4rem), var(--marfil);
+  }
+
+  .pagina--derecha {
+    background: linear-gradient(to right, rgb(55 50 44 / 0.2), rgb(55 50 44 / 0.05) 1.5rem, transparent 4rem), var(--marfil);
+  }
+
+  /* Encabezado de página (titulillo) y número de página */
+  .pagina__cabeza {
+    position: absolute;
+    top: clamp(1rem, 2vw, 1.4rem);
     margin: 0;
-    overflow: hidden;
-    background: var(--superficie);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
   }
 
-  .sesion__foto--principal {
-    grid-row: span 2;
+  .pagina--izquierda .pagina__cabeza {
+    left: clamp(1.5rem, 4vw, 3.5rem);
   }
 
-  /* Fotogramas panorámicos del Save the Date: apilados, sin recortar */
-  .sesion__fotos--cine {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    aspect-ratio: auto;
+  .pagina--derecha .pagina__cabeza {
+    right: clamp(1.5rem, 4vw, 3.5rem);
   }
 
-  .sesion__fotos--cine .sesion__foto {
-    grid-row: auto;
-    background: var(--negro);
-  }
-
-  .sesion__fotos--cine .sesion__foto :global(img) {
-    height: auto;
-    object-fit: contain;
-  }
-
-  .sesion__nota {
+  .pagina__folio {
+    position: absolute;
+    bottom: clamp(1rem, 2vw, 1.4rem);
+    font-family: var(--display);
     font-size: 0.85rem;
+    color: var(--marron);
+  }
+
+  .pagina--izquierda .pagina__folio {
+    left: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .pagina--derecha .pagina__folio {
+    right: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  /* Láminas (página izquierda) */
+  .lamina {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: auto 0;
+  }
+
+  .lamina__fotos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.25rem);
+    padding: 0.25rem;
+  }
+
+  /* Cada foto, una copia pegada al álbum: borde blanco, sombra y una leve inclinación */
+  .lamina__foto {
+    aspect-ratio: 4 / 3;
+    padding: 0.4rem;
+    background: #fbfaf6;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 14px 28px -14px rgb(0 0 0 / 0.45);
+  }
+
+  .lamina__foto:nth-child(1) {
+    transform: rotate(-0.6deg);
+  }
+
+  .lamina__foto:nth-child(2) {
+    transform: rotate(1.2deg) translateY(0.2rem);
+  }
+
+  .lamina__foto:nth-child(3) {
+    transform: rotate(-1.4deg);
+  }
+
+  .lamina__foto--principal {
+    grid-column: 1 / -1;
+    aspect-ratio: 3 / 2;
+  }
+
+  .lamina__fotos--cine .lamina__foto,
+  .lamina__fotos--cine .lamina__foto--principal {
+    aspect-ratio: 16 / 9;
+  }
+
+  .lamina--video :global(.pelicula-video) {
+    margin: 0.4rem;
+    border: 0;
+    outline: 0.4rem solid #fbfaf6;
+    box-shadow: 0 16px 34px -14px rgb(0 0 0 / 0.5);
+    transform: rotate(-0.8deg);
+  }
+
+  .lamina__pie {
+    font-size: 0.78rem;
     font-style: italic;
     color: var(--texto-suave);
   }
 
-  @media (max-width: 59.99rem) {
-    .sesion__rejilla {
-      grid-template-columns: 1fr;
+  .lamina__pie a {
+    color: var(--marron);
+  }
+
+  /* Capítulo (página derecha) */
+  .capitulo__texto {
+    display: grid;
+    justify-items: start;
+    margin: auto 0;
+    max-width: 32rem;
+  }
+
+  .capitulo__numero {
+    margin: 0 0 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .capitulo__texto h2 {
+    margin: 0;
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.8rem);
+    line-height: 1.05;
+    color: var(--negro);
+  }
+
+  .capitulo__formato {
+    margin: 0.5rem 0 1.25rem;
+    font-style: italic;
+    color: var(--marron);
+  }
+
+  .capitulo__desc {
+    max-width: 42ch;
+    margin: 0 0 1.5rem;
+    font-size: 0.97rem;
+    line-height: 1.8;
+    color: var(--carbon);
+  }
+
+  .capitulo__subtitulo {
+    margin: 0 0 0.4rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+
+  .capitulo__incluye {
+    list-style: none;
+    width: 100%;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    columns: 2 13rem;
+    column-gap: 1.75rem;
+    font-size: 0.92rem;
+  }
+
+  .capitulo__incluye li {
+    break-inside: avoid;
+    padding-block: 0.4rem;
+    border-bottom: 1px solid rgb(55 50 44 / 0.14);
+  }
+
+  .capitulo__incluye li::before {
+    content: '— ';
+    color: var(--marron);
+  }
+
+  .capitulo__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+  }
+
+  .capitulo__precio {
+    font-family: var(--display);
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    color: var(--negro);
+  }
+
+  .capitulo__cotizar {
+    display: block;
+    font-size: 1.05rem;
+  }
+
+  /* Escritorio: el libro abierto, dos páginas lado a lado */
+  @media (min-width: 60rem) {
+    .libro {
+      grid-template-columns: 1fr 1fr;
+      min-height: 46rem; /* todas las páginas del libro del mismo tamaño */
     }
 
-    .sesion:nth-of-type(odd) .sesion__texto {
-      order: 0;
-    }
-
-    .sesion__fotos:not(.sesion__fotos--cine) {
-      aspect-ratio: 5 / 4;
+    /* Lomo: una línea fina en el pliegue */
+    .libro::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 50%;
+      width: 1px;
+      background: rgb(55 50 44 / 0.22);
+      pointer-events: none;
     }
   }
 
-  /* Otros servicios --------------------------------------------------------- */
+  /* Celular: las dos páginas una debajo de otra, con el pliegue en horizontal */
+  @media (max-width: 59.99rem) {
+    .pagina--izquierda {
+      background: linear-gradient(to top, rgb(55 50 44 / 0.12), transparent 2.5rem), var(--marfil);
+    }
+
+    .pagina--derecha {
+      background: linear-gradient(to bottom, rgb(55 50 44 / 0.14), transparent 2.5rem), var(--marfil);
+    }
+  }
+
+  /* Pasar la página ---------------------------------------------------------- */
+
+  /* Escritorio: la hoja izquierda llega dándose vuelta desde el lomo */
+  @media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
+    .libro {
+      perspective: 2600px;
+    }
+
+    .pagina--izquierda.por-pasar {
+      z-index: 2;
+      transform-origin: right center;
+      transform: rotateY(180deg);
+    }
+
+    /* Mientras la hoja muestra el dorso, su contenido no se ve */
+    .pagina--izquierda.por-pasar > * {
+      opacity: 0;
+    }
+
+    .pagina--izquierda.pasa {
+      animation: pasar-hoja 1.3s cubic-bezier(0.6, 0.05, 0.25, 1) both;
+    }
+
+    .pagina--izquierda.pasa > * {
+      animation: cara-de-la-hoja 1.3s linear both;
+    }
+
+    /* Sombra de la hoja mientras gira */
+    .pagina--izquierda.pasa::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to left, rgb(30 26 22 / 0.35), rgb(30 26 22 / 0.05) 70%);
+      pointer-events: none;
+      animation: sombra-hoja 1.3s ease-out both;
+    }
+  }
+
+  /* Celular: la página del capítulo se despliega desde arriba */
+  @media (max-width: 59.99rem) and (prefers-reduced-motion: no-preference) {
+    .libro {
+      perspective: 1800px;
+    }
+
+    .pagina--derecha.por-pasar {
+      transform-origin: center top;
+      transform: rotateX(-80deg);
+      opacity: 0;
+    }
+
+    .pagina--derecha.pasa {
+      animation: desplegar-hoja 1s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+    }
+
+    /* La página de fotos se levanta desde abajo, como al abrir el libro */
+    .pagina--izquierda.por-pasar {
+      transform-origin: center bottom;
+      transform: rotateX(28deg) translateY(1.5rem);
+      opacity: 0;
+    }
+
+    .pagina--izquierda.pasa {
+      animation: levantar-hoja 0.9s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+    }
+  }
+
+  @keyframes levantar-hoja {
+    from {
+      transform: rotateX(28deg) translateY(1.5rem);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes pasar-hoja {
+    from {
+      transform: rotateY(180deg);
+    }
+    to {
+      transform: rotateY(0deg);
+    }
+  }
+
+  @keyframes cara-de-la-hoja {
+    0%,
+    48% {
+      opacity: 0;
+    }
+    62%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes sombra-hoja {
+    0%,
+    45% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes desplegar-hoja {
+    from {
+      transform: rotateX(-80deg);
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    to {
+      transform: rotateX(0deg);
+      opacity: 1;
+    }
+  }
+
+  /* Otros servicios ---------------------------------------------------------- */
 
   .otros {
     display: grid;

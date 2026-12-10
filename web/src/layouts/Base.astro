@@ -18,9 +18,11 @@ interface Props {
   /** Clave de navegación de la página actual. */
   actual?: 'inicio' | 'portafolio' | 'experiencias' | 'arma-tu-boda' | 'antes-del-si' | 'proceso' | 'contacto';
   tituloCompleto?: boolean;
+  /** Muestra la entrada con la invitación (solo el inicio). */
+  invitacion?: boolean;
 }
 
-const { titulo, descripcion, actual, tituloCompleto = false } = Astro.props;
+const { titulo, descripcion, actual, tituloCompleto = false, invitacion = false } = Astro.props;
 const tituloDoc = tituloCompleto ? titulo : `${titulo} · ${marca.nombre}`;
 
 const navegacion = [
@@ -65,6 +67,18 @@ const anio = new Date().getFullYear();
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    {
+      /* Antes del primer dibujo: la invitación solo se abre la primera vez en la sesión */
+      invitacion && (
+        <script is:inline>
+          try {
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('altar-invitacion')) {
+              document.documentElement.classList.add('invitacion');
+            }
+          } catch (e) {}
+        </script>
+      )
+    }
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -265,9 +279,15 @@ const anio = new Date().getFullYear();
     transition: border-color 0.25s ease;
   }
 
+  /* El filete se dibuja desde el centro al pasar; queda fijo en la página actual */
+  .nav__enlace {
+    background: linear-gradient(var(--marron), var(--marron)) 50% 100% / 0 1px no-repeat;
+    transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   .nav__enlace:hover,
   .nav__enlace[aria-current='page'] {
-    border-bottom-color: var(--marron);
+    background-size: 100% 1px;
   }
 
   .nav__cta {
@@ -347,6 +367,7 @@ const anio = new Date().getFullYear();
       width: 100%;
       min-height: 3.25rem;
       border-bottom: 0;
+      background: none;
     }
 
     .nav__enlace[aria-current='page'] {

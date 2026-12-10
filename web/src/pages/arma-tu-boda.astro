@@ -2,9 +2,12 @@
 // Configurador «Cómo será su día» (ruta /arma-tu-boda/) en 4 pantallas:
 //   1 · Su boda (etapas) → 2 · Detalles y extras → «Cotizar mi boda»
 //   3 · Su experiencia (propuesta y alternativa) → 4 · Enviar (nombres y envío)
+// Todo se presenta como un libro abierto: a la izquierda «El libro de su boda»,
+// que se va escribiendo con lo que marcan; a la derecha, el paso actual.
 // La recomendación solo se muestra en la pantalla 3. Toda la lógica corre en el
 // navegador con los datos de src/data/altar.ts.
 import Base from '../layouts/Base.astro';
+import FondoGrano from '../components/FondoGrano.astro';
 import Foto from '../components/Foto.astro';
 import SelectorFecha from '../components/SelectorFecha.astro';
 import { fotos } from '../data/fotos';
@@ -54,16 +57,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   descripcion="Marquen las partes de su boda y les recomendamos la experiencia de video y fotografía de ALTAR que mejor encaja."
   actual="arma-tu-boda"
 >
-  <section class="arma-hero seccion--oscura" aria-labelledby="titulo-pagina">
-    <div class="arma-hero__fondo" aria-hidden="true">
-      <Foto foto={fotos.iglesiaPasillo} decorativa prioridad sizes="100vw" anchos={[800, 1200, 1600, 2000]} />
-    </div>
-    <div class="contenedor arma-hero__texto">
+  <!-- La mesa: un solo fondo oscuro para el título, el progreso y el libro -->
+  <div class="mesa">
+    <FondoGrano foto={fotos.iglesiaPasillo} intensidad={0.34} />
+
+    <header class="contenedor mesa__cabecera">
       <span class="antetitulo">Cotización de su boda</span>
       <h1 id="titulo-pagina">¿Cómo será su día?</h1>
-      <p>Cuatro pasos: las partes de su día, los detalles y, al final, la experiencia que les recomendamos. Toma un minuto.</p>
-    </div>
-  </section>
+      <p>
+        Armemos juntos el libro de su boda. Cada parte que marquen se convierte en un capítulo y, al final, les recomendamos la
+        experiencia para contarlo.
+      </p>
+    </header>
 
   <section class="arma-seccion" aria-label="Configurador">
     <noscript>
@@ -93,6 +98,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       </ol>
     </div>
 
+    <div class="contenedor">
+    <div class="libro-arma">
     <form
       class="arma"
       data-arma
@@ -102,10 +109,14 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       data-instagram={contacto.instagram ?? ''}
       novalidate
     >
+      <!-- Hoja que se da vuelta al cambiar de paso -->
+      <div class="hoja-que-pasa" data-hoja aria-hidden="true"></div>
+
       <!-- Pantalla 1 · Su boda -->
       <section class="pantalla" data-pantalla="1" aria-labelledby="titulo-p1">
-        <div class="contenedor pantalla__cuerpo">
+        <div class="pantalla__cuerpo">
           <header class="pantalla__cabecera">
+            <span class="antetitulo">Paso I · Su boda</span>
             <h2 id="titulo-p1" class="pantalla__titulo" tabindex="-1">Las partes de su boda</h2>
             <p class="pantalla__ayuda">Marquen todas las que tendrá su día. Si aún no lo saben, marquen las que más les importan.</p>
             <button type="button" class="boton boton--linea boton--chico" data-todas>Marcar toda la boda</button>
@@ -127,7 +138,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
           </div>
 
           <div class="pantalla__nav">
-            <p class="pantalla__contador" data-contador aria-live="polite">Ninguna etapa marcada</p>
+            <p class="pantalla__contador" data-contador aria-live="polite">Su libro aún está en blanco</p>
             <p class="pantalla__error" role="alert" data-error-paso="1" hidden></p>
             <button type="button" class="boton" data-siguiente="2">Siguiente</button>
           </div>
@@ -136,8 +147,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
       <!-- Pantalla 2 · Detalles -->
       <section class="pantalla" data-pantalla="2" aria-labelledby="titulo-p2" hidden>
-        <div class="contenedor pantalla__cuerpo">
+        <div class="pantalla__cuerpo">
           <header class="pantalla__cabecera">
+            <span class="antetitulo">Paso II · Detalles</span>
             <h2 id="titulo-p2" class="pantalla__titulo" tabindex="-1">Detalles de su boda</h2>
             <p class="pantalla__ayuda">Con estos datos revisamos disponibilidad y armamos su propuesta.</p>
           </header>
@@ -215,21 +227,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         </div>
       </section>
 
-      <!-- Pantalla 3 · Su experiencia (a todo el ancho, con la foto de la experiencia de fondo) -->
-      <section class="pantalla pantalla--resultado seccion--oscura" data-pantalla="3" aria-labelledby="titulo-p3" hidden>
-        <div class="resultado__fondos" aria-hidden="true">
-          {
-            experiencias.map((e) => (
-              <div class="resultado__fondo" data-fondo={e.slug}>
-                <Foto foto={e.foto} decorativa sizes="100vw" anchos={[800, 1200, 1600]} />
-              </div>
-            ))
-          }
-        </div>
-
-        <div class="contenedor pantalla__cuerpo resultado">
+      <!-- Pantalla 3 · Su experiencia -->
+      <section class="pantalla pantalla--resultado" data-pantalla="3" aria-labelledby="titulo-p3" hidden>
+        <div class="pantalla__cuerpo resultado">
           <header class="pantalla__cabecera">
-            <span class="antetitulo">Su experiencia</span>
+            <span class="antetitulo">Paso III · Su experiencia</span>
             <h2 id="titulo-p3" class="pantalla__titulo" tabindex="-1">Esta es la experiencia para su boda</h2>
             <p class="pantalla__ayuda" data-respuestas></p>
           </header>
@@ -342,14 +344,10 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
       <!-- Pantalla 4 · Enviar -->
       <section class="pantalla" data-pantalla="4" aria-labelledby="titulo-p4" hidden>
-        <div class="contenedor pantalla__cuerpo">
-          <div class="envio seccion--oscura">
-            <div class="envio__fondo" aria-hidden="true">
-              <Foto foto={fotos.destinoCabana} decorativa sizes="(min-width: 60rem) 1200px, 100vw" anchos={[600, 900, 1300]} />
-            </div>
-
+        <div class="pantalla__cuerpo">
+          <div class="envio">
             <header class="pantalla__cabecera">
-              <span class="antetitulo">Último paso</span>
+              <span class="antetitulo">Paso IV · Último paso</span>
               <h2 id="titulo-p4" class="pantalla__titulo" tabindex="-1">Envíennos su selección</h2>
             </header>
 
@@ -382,7 +380,44 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         </div>
       </section>
     </form>
+
+    <!-- Página izquierda: el libro de su boda, que se escribe con lo que marcan -->
+    <aside class="libro-vivo" aria-label="El libro de su boda" data-libro data-paso="1">
+      <div class="libro-vivo__pegado">
+        <p class="libro-vivo__cabeza" aria-hidden="true">El libro de su boda</p>
+
+        <div class="portadilla">
+          <p class="portadilla__presenta">ALTAR presenta</p>
+          <p class="portadilla__titulo" data-l-titulo>Su boda</p>
+          <p class="portadilla__datos" data-l-datos>Fecha y lugar por elegir</p>
+          <p class="portadilla__edicion" data-l-edicion hidden></p>
+        </div>
+
+        <div class="libro-vivo__lamina" aria-hidden="true">
+          {
+            experiencias.map((e) => (
+              <div class="resultado__fondo" data-fondo={e.slug}>
+                <Foto foto={e.foto} decorativa sizes="(min-width: 60rem) 24rem, 80vw" anchos={[480, 800]} />
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="libro-vivo__indice">
+          <p class="libro-vivo__subtitulo">Índice</p>
+          <p class="libro-vivo__vacio" data-l-vacio>
+            Marquen las partes de su día: cada una se convertirá en un capítulo de su libro.
+          </p>
+          <ol class="libro-vivo__lista" data-l-lista></ol>
+        </div>
+
+        <p class="libro-vivo__folio" data-l-folio aria-hidden="true"></p>
+      </div>
+    </aside>
+    </div>
+    </div>
   </section>
+  </div>
 
   <script is:inline type="application/json" id="datos-arma" set:html={JSON.stringify(datos)}></script>
 </Base>
@@ -465,7 +500,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     items.push(`${p.fotos} fotos digitales editadas`);
     items.push(`Galería digital por ${p.galeria}`);
     for (const x of p.extras) if (!(dron && x === 'Tomas aéreas')) items.push(x);
-    items.push(`Reserva con el ${p.reserva} %`);
     return items;
   }
 
@@ -484,7 +518,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     const casillasEtapa = [...form.querySelectorAll<HTMLInputElement>('input[name="etapa"]')];
     const botonTodas = q<HTMLButtonElement>('[data-todas]');
     const progreso = document.querySelector<HTMLElement>('[data-progreso]')!;
-    const fondos = [...form.querySelectorAll<HTMLElement>('[data-fondo]')];
+    const fondos = [...document.querySelectorAll<HTMLElement>('[data-fondo]')];
+    const libro = document.querySelector<HTMLElement>('[data-libro]');
+    const hoja = form.querySelector<HTMLElement>('[data-hoja]');
     const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
     let actual = 1;
 
@@ -568,12 +604,88 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       return recomendada;
     }
 
+    // ---------------------------------------------------------------- El libro de su boda
+
+    const romanos = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    let escritas = new Set<string>();
+
+    /**
+     * Escribe la página izquierda con lo marcado: portadilla (nombres, fecha y lugar),
+     * la edición elegida y un índice con prólogo (sesiones), capítulos (etapas) y anexos.
+     * Las entradas nuevas llevan la clase «nueva» para animarse como si se escribieran.
+     */
+    function pintarLibro() {
+      if (!libro) return;
+      const e = estado();
+      const l = <T extends HTMLElement>(sel: string) => libro.querySelector<T>(sel)!;
+
+      l('[data-l-titulo]').textContent = campo('nombres') || 'Su boda';
+      const fecha = campo('fecha');
+      const datosPortada = [fecha ? fechaLegible(fecha) : '', campo('lugar')].filter(Boolean).join(' · ');
+      l('[data-l-datos]').textContent = datosPortada || 'Fecha y lugar por elegir';
+
+      let fuera: string[] = [];
+      const edicion = l('[data-l-edicion]');
+      if (actual >= 3 && e.n > 0) {
+        const el = eleccionActual();
+        fuera = el.fuera;
+        edicion.textContent = el.tipo === 'medida' ? 'Edición a medida' : `Edición «${el.paquete.nombre}»`;
+        edicion.hidden = false;
+      } else {
+        edicion.hidden = true;
+      }
+
+      type Entrada = { clave: string; num: string; texto: string; fuera?: boolean; tipo: string };
+      const entradas: Entrada[] = [
+        ...e.sesiones.map((x) => ({ clave: 's:' + x, num: 'Prólogo', texto: x, tipo: 'prologo' })),
+        ...e.lista.map((x, i) => ({
+          clave: 'e:' + x,
+          num: romanos[i] + '.',
+          texto: x,
+          fuera: fuera.includes(x),
+          tipo: 'capitulo',
+        })),
+        ...(e.dron ? [{ clave: 'x:dron', num: 'Anexo', texto: 'Tomas aéreas con dron', tipo: 'anexo' }] : []),
+        ...(e.dias === 'varios' ? [{ clave: 'x:dias', num: 'Anexo', texto: 'Una celebración de más de un día', tipo: 'anexo' }] : []),
+        ...e.extras.map((x) => ({ clave: 'x:' + x, num: 'Anexo', texto: x, tipo: 'anexo' })),
+      ];
+
+      // Números de página del índice: cada capítulo ocupa varias páginas
+      let pagina = 3;
+      l('[data-l-lista]').replaceChildren(
+        ...entradas.map((en) => {
+          const li = document.createElement('li');
+          li.className = `libro-vivo__entrada libro-vivo__entrada--${en.tipo}`;
+          if (en.fuera) li.classList.add('libro-vivo__entrada--fuera');
+          if (!escritas.has(en.clave)) li.classList.add('nueva');
+          const pag = pagina;
+          pagina += en.tipo === 'capitulo' ? 8 : 4;
+          li.append(
+            Object.assign(document.createElement('span'), { className: 'libro-vivo__num', textContent: en.num }),
+            Object.assign(document.createElement('span'), { className: 'libro-vivo__texto', textContent: en.texto }),
+            Object.assign(document.createElement('span'), { className: 'libro-vivo__pag', textContent: String(pag) }),
+          );
+          if (en.fuera) li.title = 'Fuera de esta opción';
+          return li;
+        }),
+      );
+      escritas = new Set(entradas.map((en) => en.clave));
+
+      l('[data-l-vacio]').hidden = e.n > 0;
+      l('[data-l-folio]').textContent = e.n ? `${e.n} ${plural(e.n, 'capítulo', 'capítulos')}` : '';
+      libro.dataset.paso = String(actual);
+    }
+
     // ---------------------------------------------------------------- Pantalla 1
 
     function pintarContador() {
       const n = estado().n;
       q('[data-contador]').textContent =
-        n === 0 ? 'Ninguna etapa marcada' : n === casillasEtapa.length ? 'Toda la boda' : `${n} ${plural(n, 'etapa marcada', 'etapas marcadas')}`;
+        n === 0
+          ? 'Su libro aún está en blanco'
+          : n === casillasEtapa.length
+            ? 'Toda la boda en su libro'
+            : `${n} ${plural(n, 'capítulo', 'capítulos')} en su libro`;
       botonTodas.textContent = n === casillasEtapa.length ? 'Quitar todas' : 'Marcar toda la boda';
     }
 
@@ -581,6 +693,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       const todas = casillasEtapa.every((c) => c.checked);
       casillasEtapa.forEach((c) => (c.checked = !todas));
       pintarContador();
+      pintarLibro();
     });
 
     // ---------------------------------------------------------------- Pantalla 3
@@ -753,6 +866,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       });
       q('[data-continuar]').textContent =
         el.tipo === 'medida' ? 'Continuar con la propuesta a medida' : `Continuar con ${el.paquete.nombre}`;
+      pintarLibro();
     }
 
     // ---------------------------------------------------------------- Pantalla 4
@@ -826,22 +940,21 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         if (paso === n) boton.setAttribute('aria-current', 'step');
         else boton.removeAttribute('aria-current');
       });
+      pintarLibro();
     }
 
-    type ConTransicion = Document & {
-      startViewTransition?: (cb: () => void) => {
-        updateCallbackDone: Promise<void>;
-        ready: Promise<void>;
-        finished: Promise<void>;
-        skipTransition: () => void;
-      };
-    };
-    const ignorar = () => {};
+    /** Da vuelta la hoja de la página derecha: hacia la izquierda al avanzar, de vuelta al retroceder. */
+    function pasarHoja(adelante: boolean) {
+      if (!hoja || movimientoReducido.matches) return;
+      hoja.classList.remove('hoja-que-pasa--adelante', 'hoja-que-pasa--atras');
+      void hoja.offsetWidth; // reinicia la animación si se pulsa seguido
+      hoja.classList.add(adelante ? 'hoja-que-pasa--adelante' : 'hoja-que-pasa--atras');
+    }
 
     /**
-     * Cambia de pantalla. El paso actual y el contenido se actualizan al instante;
-     * solo el cambio visible va dentro del fundido. Al terminar, la vista sube al
-     * progreso y el foco pasa al título de la pantalla nueva.
+     * Cambia de pantalla como quien pasa una hoja: el contenido se actualiza al
+     * instante bajo la hoja que gira. Luego la vista sube al progreso y el foco
+     * pasa al título de la pantalla nueva.
      */
     function irA(n: number, { historial = true } = {}) {
       const desde = actual;
@@ -854,30 +967,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         form!.querySelector<HTMLElement>(`#titulo-p${n}`)?.focus({ preventScroll: true });
       };
 
-      const doc = document as ConTransicion;
-      if (doc.startViewTransition && !movimientoReducido.matches && document.visibilityState === 'visible') {
-        // Muestra el paso vigente al ejecutarse (no `n`): con clics rápidos nunca queda uno viejo.
-        let aplicada = false;
-        const transicion = doc.startViewTransition(() => {
-          aplicada = true;
-          mostrar(actual);
-        });
-        transicion.updateCallbackDone.then(enfocar, enfocar);
-        // Si otra transición la reemplaza (clics rápidos), el navegador la cancela: es normal.
-        transicion.ready.catch(ignorar);
-        transicion.finished.catch(ignorar);
-        // Red de seguridad: si el navegador no llega a dibujar el fundido, se salta
-        // y la pantalla cambia igual. mostrar() es idempotente.
-        setTimeout(() => {
-          if (aplicada) return;
-          transicion.skipTransition();
-          mostrar(actual);
-          enfocar();
-        }, 400);
-      } else {
-        mostrar(n);
-        enfocar();
-      }
+      if (n !== desde) pasarHoja(n > desde);
+      mostrar(n);
+      enfocar();
     }
 
     form.querySelectorAll<HTMLButtonElement>('[data-siguiente]').forEach((boton) =>
@@ -939,6 +1031,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
         pintarEleccion();
       }
       if ((nombre === 'fecha' || nombre === 'lugar') && !validar(2)) q('[data-error-paso="2"]').hidden = true;
+      pintarLibro();
+    });
+
+    // Lugar y nombres se escriben en el libro mientras se teclean
+    form.addEventListener('input', (evento) => {
+      const nombre = (evento.target as HTMLInputElement).name;
+      if (nombre === 'lugar' || nombre === 'nombres') pintarLibro();
     });
 
     // ---------------------------------------------------------------- Envío
@@ -996,64 +1095,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 </script>
 
 <style>
-  /* Cabecera con foto de fondo ---------------------------------------------- */
 
-  .arma-hero {
-    position: relative;
-    display: grid;
-    align-items: end;
-    min-height: min(56svh, 34rem);
-    overflow: hidden;
-  }
-
-  .arma-hero__fondo,
-  .arma-hero__fondo :global(picture) {
-    position: absolute;
-    inset: 0;
-  }
-
-  .arma-hero__fondo :global(img) {
-    object-position: 50% 45%;
-  }
-
-  /* Velo: más denso abajo, donde va el texto */
-  .arma-hero__fondo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgb(23 24 19 / 0.4) 0%,
-      rgb(23 24 19 / 0.62) 40%,
-      rgb(23 24 19 / 0.9) 100%
-    );
-  }
-
-  .arma-hero__texto {
-    position: relative;
-    display: grid;
-    gap: 1.25rem;
-    justify-items: start;
-    padding-block: clamp(6rem, 13vw, 9rem) clamp(2.5rem, 5vw, 3.5rem);
-  }
-
-  .arma-hero__texto .antetitulo {
-    margin-bottom: -0.25rem;
-  }
-
-  .arma-hero h1 {
-    max-width: 20ch;
-  }
-
-  .arma-hero p {
-    max-width: 52ch;
-    font-size: 1.1rem;
-    color: var(--beige);
-  }
-
-  .arma-seccion {
-    padding-bottom: var(--seccion);
-  }
 
   .arma-noscript {
     margin-top: 2rem;
@@ -1485,25 +1527,15 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     white-space: pre-line;
   }
 
-  /* Pantalla 3: resultado a todo el ancho sobre la foto de la experiencia ---- */
+  /* Pantalla 3: la experiencia recomendada ---------------------------------- */
 
-  .pantalla--resultado {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding-block: clamp(3rem, 6vw, 5rem) 0;
-  }
 
-  .resultado__fondos,
   .resultado__fondo,
   .resultado__fondo :global(picture) {
     position: absolute;
     inset: 0;
   }
 
-  .resultado__fondos {
-    z-index: -1;
-  }
 
   .resultado__fondo {
     opacity: 0;
@@ -1515,20 +1547,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   /* Velo: el texto más tenue mantiene 4.5:1 incluso sobre un vestido blanco */
-  .resultado__fondos::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgb(23 24 19 / 0.78);
-  }
 
-  .resultado .pantalla__titulo {
-    color: var(--marfil);
-  }
 
   .propuestas {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1rem, 2.5vw, 2rem);
     align-items: start;
   }
@@ -1542,7 +1565,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     gap: 0.65rem;
     padding: clamp(1.5rem, 3vw, 2.25rem);
     border: 1px solid var(--linea);
-    background: rgb(23 24 19 / 0.45);
+    background: transparent;
     transition:
       border-color 0.3s ease,
       box-shadow 0.3s ease;
@@ -1553,8 +1576,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .propuesta--elegida {
-    border-color: var(--beige);
-    box-shadow: inset 0 0 0 1px var(--beige);
+    border-color: var(--marron);
+    box-shadow: inset 0 0 0 1px var(--marron);
   }
 
   .propuesta__cabecera {
@@ -1580,22 +1603,22 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--beige);
+    color: var(--marron);
   }
 
   .propuesta--elegida .propuesta__elegir {
-    border-color: var(--beige);
-    background: var(--beige);
-    color: var(--negro);
+    border-color: var(--marron);
+    background: var(--marron);
+    color: var(--marfil);
   }
 
   .propuesta__elegir input {
     margin: 0;
-    accent-color: var(--negro);
+    accent-color: var(--marfil);
   }
 
   .propuesta__elegir:has(input:focus-visible) {
-    outline: 2px solid var(--beige);
+    outline: 2px solid var(--carbon);
     outline-offset: 2px;
   }
 
@@ -1604,7 +1627,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     font-size: clamp(1.8rem, 1.35rem + 1.6vw, 2.6rem);
     line-height: 1.1;
     letter-spacing: 0.03em;
-    color: var(--marfil);
+    color: var(--negro);
   }
 
   .propuesta--alt .propuesta__nombre {
@@ -1630,18 +1653,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
   .propuesta__lista :global(li)::before {
     content: '— ';
-    color: var(--beige);
+    color: var(--marron);
   }
 
   .propuesta__nota {
     font-size: 0.9rem;
-    color: var(--beige);
+    color: var(--marron);
   }
 
   .propuesta__total {
     font-family: var(--display);
     font-size: 1.4rem;
-    color: var(--marfil);
+    color: var(--negro);
   }
 
   .resultado__notas {
@@ -1649,11 +1672,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--texto-suave);
   }
 
-  .resultado .pantalla__nav {
-    margin-top: 0.5rem;
-    border-top-color: var(--linea);
-    background: rgb(23 24 19 / 0.92);
-  }
 
   @media (max-width: 52rem) {
     .propuestas {
@@ -1676,9 +1694,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     min-height: 2.75rem;
     padding: 0;
     border: 0;
-    border-bottom: 1px solid var(--beige);
+    border-bottom: 1px solid var(--marron);
     background: none;
-    color: var(--beige);
+    color: var(--marron);
     font: inherit;
     font-size: 0.8rem;
     font-weight: 700;
@@ -1697,12 +1715,12 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .mas-opciones__boton:hover {
-    color: var(--marfil);
-    border-color: var(--marfil);
+    color: var(--negro);
+    border-color: var(--negro);
   }
 
   .mas-opciones__boton:focus-visible {
-    outline: 2px solid var(--beige);
+    outline: 2px solid var(--carbon);
     outline-offset: 4px;
   }
 
@@ -1750,26 +1768,26 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     padding: 0.3rem 0.8rem;
     border: 1px solid var(--linea);
     font-size: 0.86rem;
-    color: var(--beige);
+    color: var(--marron);
     transition:
       border-color 0.2s ease,
       background-color 0.2s ease;
   }
 
   .conservar__lista :global(.conservar__opcion:has(input:checked)) {
-    border-color: var(--beige);
-    background: rgb(214 201 182 / 0.16);
-    color: var(--marfil);
+    border-color: var(--marron);
+    background: var(--superficie);
+    color: var(--negro);
   }
 
   .conservar__lista :global(.conservar__opcion:has(input:focus-visible)) {
-    outline: 2px solid var(--beige);
+    outline: 2px solid var(--carbon);
     outline-offset: 2px;
   }
 
   .conservar__lista :global(input) {
     margin: 0;
-    accent-color: var(--beige);
+    accent-color: var(--marron);
   }
 
   .conservar__contador {
@@ -1784,9 +1802,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     gap: 0.65rem;
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--beige);
+    border: 1px solid var(--marron);
     background: transparent;
-    color: var(--beige);
+    color: var(--marron);
     font: inherit;
     font-size: 0.92rem;
     text-align: left;
@@ -1808,8 +1826,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .ajuste[aria-pressed='true'] {
-    background: var(--beige);
-    color: var(--negro);
+    background: var(--marron);
+    color: var(--marfil);
   }
 
   .ajuste[aria-pressed='true'] .ajuste__estado {
@@ -1817,7 +1835,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .ajuste:focus-visible {
-    outline: 2px solid var(--beige);
+    outline: 2px solid var(--carbon);
     outline-offset: 2px;
   }
 
@@ -1830,7 +1848,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .ajuste--enlace:hover {
-    color: var(--marfil);
+    color: var(--carbon);
   }
 
   .sugerencias {
@@ -1843,58 +1861,24 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
   .sugerencias :global(li)::before {
     content: '→ ';
-    color: var(--beige);
+    color: var(--marron);
   }
 
-  /* Pantalla 4: envío sobre foto de fondo ----------------------------------- */
+  /* Pantalla 4: envío ------------------------------------------------------- */
 
   .envio {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: grid;
     gap: 1.5rem;
-    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.75rem, 4vw, 3rem) 0;
   }
 
-  .envio__fondo,
-  .envio__fondo :global(picture) {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-  }
 
-  .envio__fondo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgb(23 24 19 / 0.8);
-  }
 
-  .envio .pantalla__titulo {
-    color: var(--marfil);
-  }
 
-  .envio .campo label {
-    color: var(--marfil);
-  }
 
-  .envio .campo input:focus-visible,
-  .envio .campo textarea:focus-visible {
-    outline-color: var(--beige);
-  }
 
-  .envio .pantalla__nav {
-    margin-inline: calc(-1 * clamp(1.75rem, 4vw, 3rem));
-    padding-inline: clamp(1.75rem, 4vw, 3rem);
-    border-top-color: var(--linea);
-    background: rgb(23 24 19 / 0.92);
-  }
 
-  .envio > .pantalla__ayuda {
-    padding-bottom: clamp(1.75rem, 4vw, 3rem);
-    font-size: 0.88rem;
-  }
+
+
 
   .seleccion {
     display: grid;
@@ -1920,19 +1904,445 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--beige);
+    color: var(--marron);
     padding-top: 0.2rem;
   }
 
   .seleccion :global(dd) {
     margin: 0;
-    color: var(--marfil);
+    color: var(--negro);
   }
 
   @media (max-width: 30rem) {
     .seleccion :global(div) {
       grid-template-columns: 1fr;
       gap: 0.2rem;
+    }
+  }
+  /* =================================================== El libro de su boda */
+
+  /* Mesa: fondo oscuro con grano para el título, el progreso y el libro */
+  .mesa {
+    position: relative;
+    isolation: isolate;
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+    background: var(--negro);
+  }
+
+  .mesa__cabecera {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+    padding-top: clamp(6.5rem, 12vw, 9rem);
+  }
+
+  .mesa__cabecera .antetitulo {
+    margin-bottom: -0.25rem;
+    color: var(--beige);
+  }
+
+  .mesa__cabecera h1 {
+    max-width: 20ch;
+    color: var(--marfil);
+  }
+
+  .mesa__cabecera p {
+    max-width: 54ch;
+    font-size: 1.1rem;
+    color: #c4b8a6; /* 9:1 sobre negro */
+  }
+
+  /* Progreso sobre la mesa oscura */
+  .progreso__paso + .progreso__paso::before {
+    background: rgb(214 201 182 / 0.3);
+  }
+
+  .progreso__paso--hecho + .progreso__paso::before {
+    background: var(--beige);
+  }
+
+  .progreso__boton {
+    color: #c4b8a6;
+  }
+
+  .progreso__paso--actual .progreso__texto {
+    color: var(--marfil);
+  }
+
+  .progreso__paso--actual .progreso__circulo {
+    box-shadow: 0 0 0 4px rgb(214 201 182 / 0.25);
+  }
+
+  .progreso__paso--hecho .progreso__circulo {
+    background: var(--beige);
+    border-color: var(--beige);
+    color: var(--negro);
+  }
+
+  .progreso__boton:focus-visible {
+    outline: 2px solid var(--beige);
+    outline-offset: 4px;
+  }
+
+  /* El libro abierto */
+  .libro-arma {
+    --pad: clamp(1.25rem, 4vw, 3.25rem);
+    position: relative;
+    display: grid;
+    color: var(--carbon);
+    box-shadow:
+      0 1px 0 #e4ddd0,
+      0 3px 0 #d9d1c2,
+      0 5px 0 #cfc6b5,
+      0 6px 2px rgb(0 0 0 / 0.35),
+      0 40px 90px -20px rgb(0 0 0 / 0.7);
+  }
+
+  .arma,
+  .libro-vivo {
+    position: relative;
+    min-width: 0;
+    padding: clamp(2.5rem, 5vw, 3.5rem) var(--pad) 0;
+    background: var(--marfil);
+  }
+
+  /* Página derecha: el paso actual */
+  .arma {
+    background:
+      linear-gradient(to right, rgb(55 50 44 / 0.18), rgb(55 50 44 / 0.04) 1.5rem, transparent 4rem),
+      var(--marfil);
+  }
+
+  .arma .pantalla__nav {
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    background: rgb(243 242 237 / 0.96);
+  }
+
+  .arma .pantalla__titulo {
+    color: var(--negro);
+  }
+
+  /* Hoja que se da vuelta al cambiar de paso */
+  .hoja-que-pasa {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: left center;
+    backface-visibility: hidden;
+    background:
+      linear-gradient(to right, rgb(55 50 44 / 0.22), rgb(55 50 44 / 0.05) 2rem, transparent 6rem),
+      var(--marfil);
+    box-shadow: -12px 0 30px -12px rgb(0 0 0 / 0.35);
+  }
+
+  .hoja-que-pasa--adelante {
+    animation: hoja-adelante 0.95s cubic-bezier(0.55, 0.05, 0.3, 1) both;
+  }
+
+  .hoja-que-pasa--atras {
+    animation: hoja-atras 0.95s cubic-bezier(0.3, 0.05, 0.25, 1) both;
+  }
+
+  @keyframes hoja-adelante {
+    0% {
+      opacity: 1;
+      transform: perspective(2400px) rotateY(0deg);
+      filter: brightness(1);
+    }
+    99% {
+      opacity: 1;
+      transform: perspective(2400px) rotateY(-180deg);
+      filter: brightness(0.82);
+    }
+    100% {
+      opacity: 0;
+      transform: perspective(2400px) rotateY(-180deg);
+    }
+  }
+
+  @keyframes hoja-atras {
+    0% {
+      opacity: 1;
+      transform: perspective(2400px) rotateY(-180deg);
+      filter: brightness(0.82);
+    }
+    75% {
+      opacity: 1;
+      transform: perspective(2400px) rotateY(0deg);
+      filter: brightness(1);
+    }
+    100% {
+      opacity: 0;
+      transform: perspective(2400px) rotateY(0deg);
+    }
+  }
+
+  /* Página izquierda: el libro de su boda, que se va escribiendo */
+  .libro-vivo {
+    padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+    background:
+      linear-gradient(to left, rgb(55 50 44 / 0.14), rgb(55 50 44 / 0.03) 1.5rem, transparent 4rem),
+      var(--marfil);
+  }
+
+  .libro-vivo__pegado {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .libro-vivo__cabeza {
+    margin: 0;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--linea);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+
+  .portadilla {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+    padding: clamp(1.25rem, 3vw, 2rem) 1rem;
+    border: 1px solid rgb(117 96 75 / 0.35);
+    outline: 1px solid rgb(117 96 75 / 0.2);
+    outline-offset: -6px;
+    text-align: center;
+  }
+
+  .portadilla p {
+    margin: 0;
+  }
+
+  .portadilla__presenta {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .portadilla__titulo {
+    font-family: var(--display);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+    line-height: 1.1;
+    color: var(--negro);
+    overflow-wrap: anywhere;
+  }
+
+  .portadilla__datos {
+    font-style: italic;
+    color: var(--texto-suave);
+  }
+
+  .portadilla__edicion {
+    margin-top: 0.4rem !important;
+    padding: 0.3rem 0.8rem;
+    border-block: 1px solid var(--marron);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--marron);
+    animation: aparecer-entrada 0.6s ease both;
+  }
+
+  .portadilla__edicion[hidden] {
+    display: none;
+  }
+
+  /* Lámina: la foto de la experiencia elegida, pegada como copia (pasos III y IV) */
+  .libro-vivo__lamina {
+    position: relative;
+    display: none;
+    aspect-ratio: 3 / 2;
+    border: 0.4rem solid #fbfaf6;
+    background: var(--superficie);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 14px 28px -14px rgb(0 0 0 / 0.45);
+    transform: rotate(-1deg);
+  }
+
+  .libro-vivo[data-paso='3'] .libro-vivo__lamina,
+  .libro-vivo[data-paso='4'] .libro-vivo__lamina {
+    display: block;
+    animation: aparecer-entrada 0.7s ease both;
+  }
+
+  .libro-vivo__subtitulo {
+    margin: 0 0 0.5rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+
+  .libro-vivo__vacio {
+    margin: 0;
+    padding: 1rem 0;
+    border-block: 1px dashed rgb(117 96 75 / 0.35);
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--texto-suave);
+  }
+
+  .libro-vivo__vacio[hidden] {
+    display: none;
+  }
+
+  .libro-vivo__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Cada entrada del índice: número, título, puntos guía y página */
+  .libro-vivo__lista :global(.libro-vivo__entrada) {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, auto) 1fr auto;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .libro-vivo__lista :global(.libro-vivo__entrada::after) {
+    content: '';
+    grid-column: 3;
+    grid-row: 1;
+    border-bottom: 1px dotted rgb(117 96 75 / 0.5);
+    transform: translateY(-0.25em);
+  }
+
+  .libro-vivo__lista :global(.libro-vivo__num) {
+    font-family: var(--display);
+    font-size: 0.95rem;
+    color: var(--marron);
+  }
+
+  .libro-vivo__lista :global(.libro-vivo__entrada--prologo .libro-vivo__num),
+  .libro-vivo__lista :global(.libro-vivo__entrada--anexo .libro-vivo__num) {
+    font-family: var(--sans);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .libro-vivo__lista :global(.libro-vivo__texto) {
+    color: var(--negro);
+  }
+
+  .libro-vivo__lista :global(.libro-vivo__entrada--capitulo .libro-vivo__texto) {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+  }
+
+  .libro-vivo__lista :global(.libro-vivo__pag) {
+    grid-column: 4;
+    font-family: var(--display);
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+  }
+
+  /* Capítulos que la opción elegida deja fuera: tachados */
+  .libro-vivo__lista :global(.libro-vivo__entrada--fuera) {
+    opacity: 0.45;
+  }
+
+  .libro-vivo__lista :global(.libro-vivo__entrada--fuera .libro-vivo__texto) {
+    text-decoration: line-through;
+  }
+
+  /* Entrada nueva: se escribe de izquierda a derecha */
+  .libro-vivo__lista :global(.nueva) {
+    animation: escribir-entrada 0.7s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+
+  .libro-vivo__folio {
+    margin: 0;
+    text-align: center;
+    font-family: var(--display);
+    font-size: 0.85rem;
+    color: var(--marron);
+  }
+
+  @keyframes escribir-entrada {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-0.4rem);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+      transform: none;
+    }
+  }
+
+  @keyframes aparecer-entrada {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  /* Escritorio: el libro abierto, con el libro de su boda a la izquierda */
+  @media (min-width: 60rem) {
+    .libro-arma {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .libro-vivo {
+      order: -1;
+    }
+
+    /* Mientras se recorre un paso largo, el libro queda a la vista */
+    .libro-vivo__pegado {
+      position: sticky;
+      top: 5.5rem;
+    }
+
+    .libro-arma::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 calc(5 / 12 * 100%);
+      width: 1px;
+      background: rgb(55 50 44 / 0.22);
+      pointer-events: none;
+    }
+  }
+
+  /* Celular: el paso arriba y el libro de su boda debajo */
+  @media (max-width: 59.99rem) {
+    .arma {
+      background: var(--marfil);
+    }
+
+    .libro-vivo {
+      background:
+        linear-gradient(to bottom, rgb(55 50 44 / 0.14), transparent 2.5rem),
+        var(--marfil);
+    }
+
+    .libro-vivo__lista :global(.libro-vivo__entrada) {
+      grid-template-columns: 3.6rem minmax(0, auto) 1fr auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .libro-vivo__lista :global(.nueva),
+    .portadilla__edicion,
+    .libro-vivo[data-paso] .libro-vivo__lamina {
+      animation: none;
     }
   }
 </style>

@@ -1,12 +1,37 @@
 ---
+// Inicio: la portada, quiénes somos y, después, un resumen de cada página en el
+// orden del menú (01 Portafolio … 06 Contacto), cada uno con el estilo de su página
+// y con las mejores fotos de ALTAR.
 import Base from '../layouts/Base.astro';
+import CartaApertura from '../components/CartaApertura.astro';
+import Cortejo from '../components/Cortejo.astro';
+import EntradaInvitacion from '../components/EntradaInvitacion.astro';
+import FondoGrano from '../components/FondoGrano.astro';
 import Foto from '../components/Foto.astro';
+import ProgramaLateral from '../components/ProgramaLateral.astro';
 import TarjetaExperiencia from '../components/TarjetaExperiencia.astro';
-import { MOSTRAR_PRECIOS, etapas, experiencias, marca, proceso, sesiones, soles } from '../data/altar';
+import { etapas, experiencias, marca, proceso, sesiones } from '../data/altar';
 import { fotos } from '../data/fotos';
+import { sheylaJose } from '../data/sheylaJose';
 
-const [citaPrimerPaso] = marca.primerPaso.filter((p) => p.startsWith('No se trata'));
-const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
+const cita = marca.primerPaso.find((p) => p.startsWith('No se trata'));
+const romano = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+// Las mejores fotos de la boda de Sheyla y José, para el mosaico del portafolio
+const deSheylaJose = (capitulo: string, n: number) => sheylaJose.find((c) => c.id === capitulo)!.fotos[n];
+const mosaico = [
+  { foto: deSheylaJose('retrato', 5), clase: 'mosaico__alta' },
+  { foto: fotos.esposCipreses, clase: 'mosaico__ancha' },
+  { foto: deSheylaJose('previos', 1), clase: 'mosaico__alta' },
+  { foto: deSheylaJose('fiesta', 5), clase: '' },
+  { foto: deSheylaJose('religioso', 7), clase: '' },
+];
+
+const indicePortafolio = [
+  { href: '/portafolio/#sheyla-jose', titulo: 'Una boda completa', detalle: 'Sheyla & José, de principio a fin' },
+  { href: '/portafolio/#bodas', titulo: 'Bodas', detalle: 'Ceremonias, retratos y detalles' },
+  { href: '/portafolio/#cine', titulo: 'Save the Date', detalle: 'El anuncio de la fecha, en video' },
+];
 ---
 
 <Base
@@ -14,7 +39,21 @@ const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
   tituloCompleto
   descripcion={marca.descripcion}
   actual="inicio"
+  invitacion
 >
+  <EntradaInvitacion />
+  <Cortejo />
+  <ProgramaLateral
+    items={[
+      { id: 'portafolio', nombre: 'Portafolio' },
+      { id: 'experiencias', nombre: 'Experiencias' },
+      { id: 'su-dia', nombre: 'Su día' },
+      { id: 'antes-del-si', nombre: 'Antes del sí' },
+      { id: 'la-carta', nombre: 'La Carta' },
+      { id: 'contacto', nombre: 'Contacto' },
+    ]}
+  />
+
   <!-- Portada editorial: texto sobre marfil, foto real a la derecha -->
   <section class="portada" aria-labelledby="titulo-portada">
     <div class="portada__texto">
@@ -34,130 +73,223 @@ const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
 
   <!-- Quiénes somos -->
   <section class="seccion" aria-labelledby="titulo-nosotros">
-    <div class="contenedor dos-columnas">
+    <div class="contenedor dos-columnas" data-cortejo="hijos">
       <div class="dos-columnas__texto">
         <span class="antetitulo">Quiénes somos</span>
         <h2 id="titulo-nosotros">{marca.fundadores}</h2>
         <div class="prosa">
           {marca.nosotros.map((p, i) => <p class:list={{ destacado: i === 0 }}>{p}</p>)}
         </div>
+        {cita && <blockquote class="cita">{cita}</blockquote>}
       </div>
-      <div class="dos-columnas__foto marco-vertical foto-nosotros">
+      <div class="dos-columnas__foto marco-vertical foto-nosotros" data-revelar>
         <Foto foto={fotos.parejaIntimidad} sizes="(min-width: 60rem) 40vw, 100vw" />
       </div>
     </div>
   </section>
 
-  <!-- El primer paso -->
-  <section class="seccion seccion--oscura" aria-labelledby="titulo-primer-paso">
-    <div class="contenedor dos-columnas dos-columnas--invertida">
-      <div class="dos-columnas__foto marco-vertical foto-beso">
-        <Foto foto={fotos.besoJardin} sizes="(min-width: 60rem) 40vw, 100vw" />
-      </div>
-      <div class="dos-columnas__texto">
-        <span class="antetitulo">El primer paso</span>
-        <h2 id="titulo-primer-paso">Memorias vivas, elegantes y sinceras</h2>
-        <div class="prosa">
-          {parrafosPrimerPaso.map((p) => <p>{p}</p>)}
+  <!-- 01 · Portafolio: mosaico con las mejores fotos -->
+  <section id="portafolio" class="seccion seccion--suave" aria-labelledby="titulo-portafolio">
+    <div class="contenedor">
+      <div class="resumen__cabecera" data-cortejo="hijos">
+        <div>
+          <span class="antetitulo">01 · Portafolio</span>
+          <h2 id="titulo-portafolio">Historias reales</h2>
         </div>
-        {citaPrimerPaso && <blockquote class="cita">{citaPrimerPaso}</blockquote>}
-      </div>
-    </div>
-  </section>
-
-  <!-- Banda cinematográfica -->
-  <div class="banda">
-    <Foto foto={fotos.noviaVeloCampo} sizes="100vw" anchos={[800, 1200, 1600, 2000]} />
-  </div>
-
-  <!-- Forma de trabajo: por etapas -->
-  <section class="seccion" aria-labelledby="titulo-forma">
-    <div class="contenedor forma">
-      <div>
-        <span class="antetitulo">Nuestra forma de trabajo</span>
-        <h2 id="titulo-forma">{marca.formaDeTrabajo.titulo}</h2>
-        <div class="prosa forma__prosa">
-          {marca.formaDeTrabajo.parrafos.map((p) => <p>{p}</p>)}
+        <div class="resumen__intro">
+          <p>
+            Bodas completas, ceremonias, retratos y Save the Date: una selección de las parejas que nos dejaron contar su
+            historia.
+          </p>
+          <ol class="mini-indice">
+            {
+              indicePortafolio.map((s, i) => (
+                <li>
+                  <a href={s.href}>
+                    <span class="mini-indice__num">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="mini-indice__titulo">{s.titulo}</span>
+                    <span class="mini-indice__detalle">{s.detalle}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+          <a class="enlace" href="/portafolio/">Ver el portafolio</a>
         </div>
-        <a class="enlace" href="/experiencias/">Ver etapas y experiencias</a>
       </div>
-      <ol class="etapas-breves" aria-label="Las diez etapas de la boda">
+
+      <div class="mosaico" data-cortejo="hijos">
         {
-          etapas.map((e, i) => (
-            <li>
-              <span class="etapas-breves__num" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              {e.nombre}
-            </li>
+          mosaico.map((m) => (
+            <figure class:list={['mosaico__foto', m.clase]} data-revelar>
+              <Foto foto={m.foto} sizes="(min-width: 60rem) 30vw, 50vw" anchos={[480, 800, 1200]} />
+            </figure>
           ))
         }
-      </ol>
+      </div>
     </div>
   </section>
 
-  <!-- Experiencias -->
-  <section class="seccion seccion--suave" aria-labelledby="titulo-experiencias">
+  <!-- 02 · Experiencias: las tres fichas sobre la foto en blanco y negro con grano -->
+  <section id="experiencias" class="resumen-oscuro" aria-labelledby="titulo-experiencias">
+    <FondoGrano foto={fotos.vestidoSillon} intensidad={0.36} />
     <div class="contenedor">
-      <div class="cabecera-seccion centrado">
-        <span class="antetitulo">Experiencias ALTAR</span>
-        <h2 id="titulo-experiencias">Ustedes deciden cuánto contamos</h2>
-        <p>Tres coberturas de video y fotografía. Entre más etapas, más de su historia queda contada.</p>
+      <div class="cabecera-seccion centrado" data-cortejo>
+        <span class="antetitulo">02 · Experiencias</span>
+        <h2 id="titulo-experiencias">El tiempo de ustedes merece disfrutarse</h2>
+        <p>
+          Trabajamos por etapas, no por horas. Tres experiencias de video y fotografía: entre más etapas, más de su historia
+          queda contada.
+        </p>
       </div>
-      <div class="rejilla-tres">
-        {experiencias.map((e) => <TarjetaExperiencia experiencia={e} />)}
+      <div class="rejilla-tres" data-cortejo="hijos">
+        {experiencias.map((e, i) => <TarjetaExperiencia experiencia={e} numero={String(i + 1).padStart(2, '0')} />)}
       </div>
-      <div class="arma-cta">
-        <p>¿No saben cuál elegir? Marquen las partes de su boda y les recomendamos una.</p>
-        <a class="boton boton--linea" href="/arma-tu-boda/">Cómo será su día</a>
-      </div>
+      <p class="resumen__pie">
+        <a class="enlace enlace--claro" href="/experiencias/">Ver las experiencias</a>
+      </p>
     </div>
   </section>
 
-  <!-- Antes del sí -->
-  <section class="seccion" aria-labelledby="titulo-antes">
-    <div class="contenedor dos-columnas">
-      <div class="dos-columnas__texto">
-        <span class="antetitulo">Antes del sí</span>
-        <h2 id="titulo-antes">La historia empieza antes de la boda</h2>
-        <div class="prosa">
-          <p>Sesiones para la pedida, la preboda y el anuncio de su fecha, en la ciudad o en un destino especial para ustedes.</p>
+  <!-- 03 · Cómo será su día: un libro abierto con las diez etapas como capítulos -->
+  <section id="su-dia" class="seccion" aria-labelledby="titulo-arma">
+    <div class="contenedor">
+      <article class="libro-mini" data-cortejo>
+        <div class="libro-mini__pagina libro-mini__pagina--izquierda">
+          <p class="libro-mini__cabeza" aria-hidden="true">El libro de su boda</p>
+          <p class="libro-mini__portadilla" aria-hidden="true">
+            <span>ALTAR presenta</span>
+            Su boda
+          </p>
+          <ol class="libro-mini__indice" aria-label="Las diez etapas de una boda">
+            {
+              etapas.map((e, i) => (
+                <li>
+                  <span class="libro-mini__num" aria-hidden="true">
+                    {romano[i]}.
+                  </span>
+                  <span class="libro-mini__texto">{e.nombre}</span>
+                  <span class="libro-mini__pag" aria-hidden="true">
+                    {3 + i * 8}
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
         </div>
-        <ul class="lista-filete lista-precios">
-          {
-            sesiones.map((s) => (
-              <li>
-                <span>{s.nombre}</span>
-                <span class="lista-precios__precio">
-                  {MOSTRAR_PRECIOS ? (s.precio === null ? 'A cotizar' : soles(s.precio)) : s.formato}
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-        <a class="enlace" href="/antes-del-si/">Ver sesiones</a>
-      </div>
-      <div class="dos-columnas__foto marco-vertical">
-        <Foto foto={fotos.montanaPareja} sizes="(min-width: 60rem) 40vw, 100vw" />
-      </div>
+
+        <div class="libro-mini__pagina libro-mini__pagina--derecha">
+          <span class="antetitulo">03 · Cómo será su día</span>
+          <h2 id="titulo-arma">{marca.formaDeTrabajo.titulo}</h2>
+          <p>{marca.formaDeTrabajo.parrafos[0]}</p>
+          <p>
+            Marquen las partes de su día y armamos juntos el libro de su boda: cada una se convierte en un capítulo y, al final,
+            les recomendamos la experiencia que mejor encaja.
+          </p>
+          <a class="boton" href="/arma-tu-boda/">Armar el libro de su boda</a>
+        </div>
+      </article>
     </div>
   </section>
 
-  <!-- Cierre -->
-  <section class="seccion seccion--oscura cierre" aria-labelledby="titulo-cierre">
-    <div class="contenedor cabecera-seccion centrado">
-      <span class="antetitulo">{proceso[0].titulo}</span>
+  <!-- 04 · Antes del sí: un pliego de libro con fotos pegadas como en un álbum -->
+  <section id="antes-del-si" class="resumen-oscuro" aria-labelledby="titulo-antes">
+    <FondoGrano foto={fotos.prebodaCalle} intensidad={0.34} />
+    <div class="contenedor">
+      <article class="pliego" data-cortejo>
+        <div class="pliego__pagina pliego__pagina--fotos">
+          <div class="album">
+            <figure class="album__copia album__copia--grande" data-revelar>
+              <Foto foto={fotos.engPedida} sizes="(min-width: 60rem) 28vw, 90vw" anchos={[480, 800, 1200]} />
+            </figure>
+            <figure class="album__copia" data-revelar>
+              <Foto foto={fotos.prebodaPlaya} sizes="(min-width: 60rem) 14vw, 45vw" anchos={[400, 700]} />
+            </figure>
+            <figure class="album__copia" data-revelar>
+              <Foto foto={fotos.huancayaCabana} sizes="(min-width: 60rem) 14vw, 45vw" anchos={[400, 700]} />
+            </figure>
+          </div>
+        </div>
+
+        <div class="pliego__pagina pliego__pagina--texto">
+          <span class="antetitulo">04 · Antes del sí</span>
+          <h2 id="titulo-antes">La historia empieza antes de la boda</h2>
+          <p>La pedida, la preboda y el anuncio de su fecha merecen su propio recuerdo, en la ciudad o en un destino especial.</p>
+          <ol class="sesiones-mini">
+            {
+              sesiones.map((s, i) => (
+                <li>
+                  <a href={`/antes-del-si/#${s.slug}`}>
+                    <span class="sesiones-mini__num" aria-hidden="true">
+                      {romano[i]}.
+                    </span>
+                    <span class="sesiones-mini__nombre">{s.nombre}</span>
+                    <span class="sesiones-mini__formato">{s.formato}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+          <a class="enlace" href="/antes-del-si/">Ver las sesiones</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 05 · La Carta: cómo trabajamos, en seis pasos -->
+  <section id="la-carta" class="seccion seccion--suave" aria-labelledby="titulo-carta">
+    <div class="contenedor" data-cortejo data-revelar>
+      <CartaApertura
+        foto={fotos.besoInvitados}
+        prioridad={false}
+        pie="La Carta"
+        lomo="Seis pasos"
+        membrete="05 · La Carta"
+      >
+        <p class="saludo">Queridos novios:</p>
+        <h2 id="titulo-carta">De la primera conversación a la entrega</h2>
+        <p>Les contamos en una carta cómo trabajamos: seis pasos, desde que nos escriben hasta que reciben su película y sus fotos.</p>
+
+        <div slot="final" class="carta-final">
+          <ol class="pasos-mini">
+            {
+              proceso.map((p, i) => (
+                <li>
+                  <span aria-hidden="true">{romano[i]}.</span>
+                  {p.titulo}
+                </li>
+              ))
+            }
+          </ol>
+          <a class="hoja__seguir" href="/proceso/">
+            Leer la carta <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </CartaApertura>
+    </div>
+  </section>
+
+  <!-- 06 · Contacto: cierre sobre una de las mejores fotos -->
+  <section id="contacto" class="seccion--oscura cierre" aria-labelledby="titulo-cierre">
+    <div class="cierre__foto" aria-hidden="true" data-revelar>
+      <Foto foto={fotos.noviaVeloCampo} decorativa sizes="100vw" anchos={[800, 1200, 1600, 2000]} />
+    </div>
+    <div class="contenedor cabecera-seccion centrado cierre__texto" data-cortejo>
+      <span class="antetitulo">06 · Contacto</span>
       <h2 id="titulo-cierre">Cuéntennos de su boda</h2>
-      <p>{proceso[0].texto} Consulten su fecha y les respondemos con la disponibilidad.</p>
+      <p>Consulten su fecha y el lugar de su boda; les respondemos con la disponibilidad y resolvemos sus dudas.</p>
       <div class="acciones">
         <a class="boton" href="/contacto/">Consultar fecha</a>
-        <a class="boton boton--linea" href="/proceso/">Cómo trabajamos</a>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
+  section[id] {
+    scroll-margin-top: var(--cabecera);
+  }
+
   /* Portada ---------------------------------------------------------------- */
 
   .portada {
@@ -223,17 +355,13 @@ const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
     }
   }
 
-  /* Dos columnas ------------------------------------------------------------ */
+  /* Quiénes somos ------------------------------------------------------------ */
 
   .dos-columnas {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: clamp(2.5rem, 7vw, 7rem);
     align-items: center;
-  }
-
-  .dos-columnas--invertida {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   }
 
   .dos-columnas__texto {
@@ -252,23 +380,25 @@ const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
     background: var(--superficie);
   }
 
-  .seccion--oscura .marco-vertical {
-    background: var(--carbon);
-  }
-
   /* Las caras están en el tercio superior: el recorte no corta las cabezas */
   .foto-nosotros :global(img) {
     object-position: 50% 25%;
   }
 
-  /* La pareja ocupa la mitad inferior de la foto: el recorte guarda caras, ramo y pies */
-  .foto-beso :global(img) {
-    object-position: 50% 78%;
+  .cita {
+    margin: 0.5rem 0 0;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--marron);
+    font-family: var(--display);
+    font-size: clamp(1.3rem, 1.05rem + 1vw, 1.8rem);
+    line-height: 1.35;
+    letter-spacing: 0.03em;
+    color: var(--negro);
+    max-width: 28ch;
   }
 
   @media (max-width: 59.99rem) {
-    .dos-columnas,
-    .dos-columnas--invertida {
+    .dos-columnas {
       grid-template-columns: 1fr;
     }
 
@@ -277,89 +407,146 @@ const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
     }
   }
 
-  .cita {
-    margin: 0.5rem 0 0;
-    padding-left: 1.5rem;
-    border-left: 1px solid var(--acento);
-    font-family: var(--display);
-    font-size: clamp(1.3rem, 1.05rem + 1vw, 1.8rem);
-    line-height: 1.35;
-    letter-spacing: 0.03em;
-    color: var(--marfil);
-    max-width: 28ch;
-  }
+  /* 01 · Portafolio ------------------------------------------------------------ */
 
-  /* Banda ------------------------------------------------------------------- */
-
-  .banda {
-    height: clamp(22rem, 62vw, 46rem);
-    overflow: hidden;
-    background: var(--negro);
-  }
-
-  .banda :global(img) {
-    object-position: 50% 62%;
-  }
-
-  /* Forma de trabajo -------------------------------------------------------- */
-
-  .forma {
+  .resumen__cabecera {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: clamp(2.5rem, 7vw, 7rem);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    align-items: end;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
   }
 
-  .forma > div {
+  .resumen__intro {
     display: grid;
-    gap: 1.5rem;
+    gap: 1.25rem;
     justify-items: start;
   }
 
-  .forma .antetitulo {
-    margin-bottom: -0.5rem;
+  .resumen__intro > p {
+    max-width: 48ch;
+    color: var(--texto-suave);
   }
 
-  .etapas-breves {
+  .mini-indice {
     list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
   }
 
-  .etapas-breves li {
-    display: flex;
-    align-items: baseline;
-    gap: 0.9rem;
-    padding-block: 0.85rem;
+  .mini-indice li {
+    border-top: 1px solid var(--linea);
+  }
+
+  .mini-indice li:last-child {
     border-bottom: 1px solid var(--linea);
-    font-family: var(--display);
-    font-size: 1.02rem;
-    letter-spacing: 0.04em;
+  }
+
+  .mini-indice a {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, auto) 1fr;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.7rem;
+    text-decoration: none;
     color: var(--negro);
   }
 
-  .etapas-breves__num {
-    font-family: var(--sans);
+  .mini-indice__num {
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     color: var(--marron);
   }
 
+  .mini-indice__titulo {
+    font-family: var(--display);
+    font-size: 1.1rem;
+  }
+
+  .mini-indice__detalle {
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+  }
+
+  .mini-indice a:hover .mini-indice__titulo {
+    color: var(--marron);
+  }
+
+  /* Mosaico: dos retratos altos a los lados, una foto ancha y dos cuadradas */
+  .mosaico {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(11rem, 19vw, 17rem);
+    gap: clamp(0.5rem, 1vw, 0.85rem);
+  }
+
+  .mosaico__foto {
+    overflow: hidden;
+    margin: 0;
+    background: var(--superficie);
+  }
+
+  .mosaico__foto :global(img) {
+    transition: transform 1.2s ease;
+  }
+
+  .mosaico__foto:hover :global(img) {
+    transform: scale(1.04);
+  }
+
+  .mosaico__alta {
+    grid-row: span 2;
+  }
+
+  .mosaico__ancha {
+    grid-column: span 2;
+  }
+
+  .mosaico__foto:nth-child(3) {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+
   @media (max-width: 59.99rem) {
-    .forma {
+    .resumen__cabecera {
       grid-template-columns: 1fr;
+    }
+
+    /* En celular, los dos retratos altos van lado a lado y la foto ancha debajo */
+    .mosaico {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: clamp(9rem, 42vw, 14rem);
+      grid-auto-flow: dense;
+    }
+
+    .mosaico__foto:nth-child(3) {
+      grid-column: auto;
+      grid-row: span 2;
     }
   }
 
-  @media (max-width: 30rem) {
-    .etapas-breves {
-      grid-template-columns: 1fr;
-    }
+  /* Secciones oscuras con foto en blanco y negro y grano ----------------------- */
+
+  .resumen-oscuro {
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--seccion);
+    background: var(--negro);
   }
 
-  /* Experiencias ------------------------------------------------------------ */
+  .resumen-oscuro .cabecera-seccion .antetitulo {
+    color: var(--beige);
+  }
+
+  .resumen-oscuro .cabecera-seccion h2 {
+    color: var(--marfil);
+  }
+
+  .resumen-oscuro .cabecera-seccion p {
+    color: #c4b8a6; /* 9:1 sobre negro */
+  }
 
   .rejilla-tres {
     display: grid;
@@ -367,43 +554,295 @@ const parrafosPrimerPaso = marca.primerPaso.filter((p) => p !== citaPrimerPaso);
     gap: clamp(1rem, 2vw, 1.75rem);
   }
 
-  .arma-cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem 1.75rem;
+  .resumen__pie {
     margin-top: clamp(2rem, 4vw, 3rem);
     text-align: center;
   }
 
-  .arma-cta p {
+  .enlace--claro {
+    color: var(--beige);
+  }
+
+  .enlace--claro:hover {
+    color: var(--marfil);
+  }
+
+  /* 03 · Cómo será su día y 04 · Antes del sí: libros abiertos -------------- */
+
+  .libro-mini,
+  .pliego {
+    display: grid;
+    color: var(--carbon);
+    box-shadow:
+      0 1px 0 #e4ddd0,
+      0 3px 0 #d9d1c2,
+      0 5px 0 #cfc6b5,
+      0 6px 2px rgb(0 0 0 / 0.25),
+      0 36px 80px -24px rgb(0 0 0 / 0.45);
+  }
+
+  .libro-mini__pagina,
+  .pliego__pagina {
+    display: grid;
+    align-content: center;
+    gap: 1.1rem;
+    padding: clamp(2rem, 5vw, 3.75rem) clamp(1.5rem, 4vw, 3.5rem);
+    background: var(--marfil);
+  }
+
+  .libro-mini__pagina--izquierda,
+  .pliego__pagina--fotos {
+    background:
+      linear-gradient(to left, rgb(55 50 44 / 0.14), rgb(55 50 44 / 0.03) 1.5rem, transparent 4rem),
+      var(--marfil);
+  }
+
+  .libro-mini__pagina--derecha,
+  .pliego__pagina--texto {
+    justify-items: start;
+    background:
+      linear-gradient(to right, rgb(55 50 44 / 0.18), rgb(55 50 44 / 0.04) 1.5rem, transparent 4rem),
+      var(--marfil);
+  }
+
+  .libro-mini__pagina--derecha .antetitulo,
+  .pliego__pagina--texto .antetitulo {
+    margin-bottom: -0.25rem;
+  }
+
+  .libro-mini__pagina--derecha p,
+  .pliego__pagina--texto > p {
     max-width: 44ch;
     color: var(--texto-suave);
   }
 
-  /* Antes del sí ------------------------------------------------------------ */
+  .libro-mini__cabeza {
+    margin: 0;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--linea);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
 
-  .lista-precios {
+  .libro-mini__portadilla {
+    display: grid;
+    gap: 0.3rem;
+    justify-items: center;
+    margin: 0;
+    padding: 1.1rem;
+    border: 1px solid rgb(117 96 75 / 0.35);
+    outline: 1px solid rgb(117 96 75 / 0.2);
+    outline-offset: -6px;
+    font-family: var(--display);
+    font-size: 1.6rem;
+    color: var(--negro);
+  }
+
+  .libro-mini__portadilla span {
+    font-family: var(--sans);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .libro-mini__indice {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .libro-mini__indice li {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, auto) 1fr auto;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.28rem;
+  }
+
+  .libro-mini__indice li::after {
+    content: '';
+    grid-column: 3;
+    grid-row: 1;
+    border-bottom: 1px dotted rgb(117 96 75 / 0.5);
+    transform: translateY(-0.25em);
+  }
+
+  .libro-mini__num {
+    font-family: var(--display);
+    color: var(--marron);
+  }
+
+  .libro-mini__texto {
+    font-family: var(--display);
+    font-size: 1.02rem;
+    color: var(--negro);
+  }
+
+  .libro-mini__pag {
+    grid-column: 4;
+    font-family: var(--display);
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+  }
+
+  /* Fotos pegadas como en un álbum */
+  .album {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.25rem);
+    padding: 0.25rem;
+  }
+
+  .album__copia {
+    aspect-ratio: 4 / 3;
+    margin: 0;
+    padding: 0.4rem;
+    background: #fbfaf6;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 14px 28px -14px rgb(0 0 0 / 0.45);
+  }
+
+  .album__copia--grande {
+    grid-column: 1 / -1;
+    aspect-ratio: 3 / 2;
+    transform: rotate(-0.6deg);
+  }
+
+  .album__copia:nth-child(2) {
+    transform: rotate(1.2deg) translateY(0.2rem);
+  }
+
+  .album__copia:nth-child(3) {
+    transform: rotate(-1.4deg);
+  }
+
+  .sesiones-mini {
+    list-style: none;
     width: 100%;
     max-width: 30rem;
+    margin: 0;
+    padding: 0;
   }
 
-  .lista-precios li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
+  .sesiones-mini li {
+    border-top: 1px solid var(--linea);
   }
 
-  .lista-precios__precio {
-    font-weight: 700;
-    white-space: nowrap;
+  .sesiones-mini li:last-child {
+    border-bottom: 1px solid var(--linea);
   }
 
-  /* Cierre ------------------------------------------------------------------ */
+  .sesiones-mini a {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: 0.75rem;
+    align-items: baseline;
+    padding-block: 0.7rem;
+    text-decoration: none;
+    color: var(--negro);
+  }
 
-  .cierre .cabecera-seccion {
+  .sesiones-mini__num {
+    grid-row: span 2;
+    font-family: var(--display);
+    color: var(--marron);
+  }
+
+  .sesiones-mini__nombre {
+    font-family: var(--display);
+    font-size: 1.05rem;
+  }
+
+  .sesiones-mini__formato {
+    grid-column: 2;
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+  }
+
+  .sesiones-mini a:hover .sesiones-mini__nombre {
+    color: var(--marron);
+  }
+
+  @media (min-width: 60rem) {
+    .libro-mini,
+    .pliego {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* 05 · La Carta ------------------------------------------------------------ */
+
+  .carta-final {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .pasos-mini {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 1.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.9rem 0;
+    border-block: 1px solid var(--linea);
+    font-size: 0.9rem;
+    color: var(--carbon);
+  }
+
+  .pasos-mini span {
+    display: inline-block;
+    min-width: 2rem;
+    font-family: var(--display);
+    color: var(--marron);
+  }
+
+  @media (max-width: 30rem) {
+    .pasos-mini {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 06 · Contacto: cierre sobre la foto del velo ------------------------------ */
+
+  .cierre {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: clamp(32rem, 66vw, 52rem);
+    overflow: hidden;
+  }
+
+  .cierre__foto,
+  .cierre__foto :global(picture) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  /* La pareja queda arriba y el texto abajo, sin taparla */
+  .cierre__foto :global(img) {
+    object-position: 50% 80%;
+  }
+
+  .cierre__foto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(23 24 19 / 0.15) 0%, rgb(23 24 19 / 0.55) 55%, rgb(23 24 19 / 0.88) 100%);
+  }
+
+  .cierre__texto {
     margin-bottom: 0;
+    padding-block: clamp(2.5rem, 4vw, 3.5rem);
   }
 
   .cierre .acciones {

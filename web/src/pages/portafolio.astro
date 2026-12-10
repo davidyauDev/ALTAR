@@ -5,7 +5,7 @@ import HistoriaRevista from '../components/HistoriaRevista.astro';
 import Pendiente from '../components/Pendiente.astro';
 import PeliculaInstagram from '../components/PeliculaInstagram.astro';
 import { peliculas, urlInstagram } from '../data/altar';
-import { fotos, galeriaAntesDelSi, galeriaBodas } from '../data/fotos';
+import { fotos, galeriaBodas } from '../data/fotos';
 
 const tamGaleria = '(min-width: 70rem) 400px, (min-width: 40rem) 50vw, 100vw';
 
@@ -14,7 +14,6 @@ const indice = [
   { id: 'sheyla-jose', titulo: 'Una boda completa', detalle: 'Sheyla & José, de principio a fin' },
   { id: 'bodas', titulo: 'Bodas', detalle: 'Ceremonias, retratos y detalles' },
   { id: 'cine', titulo: 'Save the Date', detalle: 'El anuncio de la fecha, en video' },
-  { id: 'antes-del-si', titulo: 'Antes del sí', detalle: 'Sesiones de pareja' },
 ];
 const num = (id: string) => String(indice.findIndex((s) => s.id === id) + 1).padStart(2, '0');
 ---
@@ -123,31 +122,6 @@ const num = (id: string) => String(indice.findIndex((s) => s.id === id) + 1).pad
           aquí mismo, a su calidad real.
         </Pendiente>
       </div>
-    </div>
-  </section>
-
-  <section id="antes-del-si" class="seccion seccion--suave capitulo-portafolio" aria-labelledby="titulo-antes">
-    <div class="contenedor">
-      <header class="cabecera-capitulo">
-        <span class="cabecera-capitulo__num" aria-hidden="true">{num('antes-del-si')}</span>
-        <div>
-          <span class="antetitulo">Sesiones</span>
-          <h2 id="titulo-antes">Antes del sí</h2>
-          <p>Compromiso, preboda y destino: la pareja antes del gran día, sin prisa y a su manera.</p>
-        </div>
-      </header>
-      <div class="galeria">
-        {
-          galeriaAntesDelSi.map((f) => (
-            <figure>
-              <Foto foto={f} sizes={tamGaleria} anchos={[400, 600, 800]} />
-            </figure>
-          ))
-        }
-      </div>
-      <p class="mas-centrado">
-        <a class="boton boton--linea" href="/antes-del-si/">Ver sesiones antes del sí</a>
-      </p>
     </div>
   </section>
 
@@ -337,7 +311,7 @@ const num = (id: string) => String(indice.findIndex((s) => s.id === id) + 1).pad
 
   @media (min-width: 52rem) {
     .indice-portafolio {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       column-gap: 0;
     }
   }

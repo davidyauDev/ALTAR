@@ -1,0 +1,173 @@
+---
+// Programa lateral (solo en pantallas anchas): como el programa de la
+// ceremonia, marca en qué parte de la página está la persona.
+// Aparece al llegar a la primera sección del programa.
+
+interface Props {
+  items: { id: string; nombre: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="programa" aria-label="Programa de la página" data-programa>
+  <p class="programa__titulo" aria-hidden="true">Programa</p>
+  <ol>
+    {
+      items.map((it, i) => (
+        <li>
+          <a href={`#${it.id}`} data-programa-enlace={it.id}>
+            <span class="programa__num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="programa__nombre">{it.nombre}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  const programa = document.querySelector<HTMLElement>('[data-programa]');
+  if (programa && 'IntersectionObserver' in window) {
+    const enlaces = Array.from(programa.querySelectorAll<HTMLAnchorElement>('[data-programa-enlace]'));
+    const secciones = enlaces
+      .map((a) => document.getElementById(a.dataset.programaEnlace ?? ''))
+      .filter((s): s is HTMLElement => Boolean(s));
+    const enBanda = new Set<string>();
+
+    const pintar = () => {
+      // La sección activa es la última (en orden) que cruza la franja central
+      const activa = secciones.filter((s) => enBanda.has(s.id)).pop();
+      programa.classList.toggle('programa--visible', Boolean(activa));
+      // Sobre secciones oscuras, en marfil; sobre las claras, en negro
+      if (activa) programa.classList.toggle('programa--claro', /oscur/.test(activa.className));
+      for (const a of enlaces) {
+        if (activa && a.dataset.programaEnlace === activa.id) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+    };
+
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) enBanda.add(e.target.id);
+          else enBanda.delete(e.target.id);
+        }
+        pintar();
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    secciones.forEach((s) => observador.observe(s));
+  }
+</script>
+
+<style>
+  .programa {
+    display: none;
+  }
+
+  @media (min-width: 84rem) and (hover: hover) {
+    .programa {
+      position: fixed;
+      top: 50%;
+      left: 1.5rem;
+      z-index: 40;
+      display: block;
+      color: var(--negro);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-0.5rem, -50%);
+      transition:
+        opacity 0.5s ease,
+        transform 0.5s ease,
+        color 0.5s ease;
+    }
+
+    .programa--claro {
+      color: var(--marfil);
+      text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+    }
+
+    .programa--visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(0, -50%);
+    }
+  }
+
+  .programa__titulo {
+    margin: 0 0 0.9rem;
+    font-family: var(--display);
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  ol {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-block: 0.15rem;
+    color: inherit;
+    text-decoration: none;
+    font-family: var(--display);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+  }
+
+  a::before {
+    content: '';
+    width: 0.7rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.45;
+    transition:
+      width 0.45s ease,
+      opacity 0.45s ease;
+  }
+
+  .programa__num {
+    opacity: 0.5;
+    transition: opacity 0.45s ease;
+  }
+
+  .programa__nombre {
+    position: absolute;
+    left: calc(100% + 0.6rem);
+    white-space: nowrap;
+    pointer-events: none;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateX(-0.4rem);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  a[aria-current]::before {
+    width: 1.6rem;
+    opacity: 1;
+  }
+
+  a[aria-current] .programa__num,
+  a:hover .programa__num,
+  a:focus-visible .programa__num {
+    opacity: 1;
+  }
+
+  a:hover .programa__nombre,
+  a:focus-visible .programa__nombre {
+    opacity: 1;
+    transform: none;
+  }
+</style>

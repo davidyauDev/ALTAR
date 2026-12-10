@@ -32,20 +32,20 @@ export const marca = {
   fundadores: 'Khalessy & Alexander',
   nosotros: [
     'Khalessy & Alexander, fundadores de ALTAR, fotógrafa y videógrafo apasionados por contar historias reales a través de recuerdos auténticos y emocionales.',
-    'Hace más de tres años iniciamos este camino con la visión de documentar bodas alejándonos de lo convencional, capturando lo espontáneo, lo sincero y todo aquello que realmente importa.',
+    'Hace más de tres años iniciamos este camino con la visión de documentar bodas alejándonos de lo convencional, capturando lo espontáneo y lo sincero.',
     'Hoy, junto a un equipo de fotógrafos y videógrafos que comparte nuestra misma esencia, seguimos creando recuerdos con un enfoque artístico, pero a la vez cercano, buscando que cada pareja se sienta libre y genuina en cada momento.',
   ],
   primerPaso: [
     'Cada historia de amor tiene su ritmo, sus miradas, sus silencios. Nuestro trabajo es capturar eso que no se repite y transformarlo en memorias vivas, elegantes y sinceras.',
     'No se trata solo de imágenes, sino de emociones que perduran.',
-    'Queremos que al ver tu video o tus fotos revivas ese día con la misma alegría, el mismo amor y el mismo corazón.',
+    'Queremos que al ver su video o sus fotos revivan ese día con la misma alegría, el mismo amor y el mismo corazón.',
   ],
   formaDeTrabajo: {
     titulo: 'Nos enfocamos en momentos, no en relojes',
     parrafos: [
       'Sabemos que cada boda es única y que cada momento merece ser vivido sin relojes ni apuros. Por eso no trabajamos por horas, sino por etapas.',
       'Dividimos la cobertura según las partes más importantes del día, desde los preparativos hasta la fiesta. Esto nos permite acompañarlos de manera más auténtica, sin presión de tiempo y con la libertad de estar realmente presentes en cada momento.',
-      'Entre más etapas incluya el paquete que elijan, mayor será la cobertura. Así, ustedes deciden cuánto quieren que contemos de su historia.',
+      'Entre más etapas incluya la experiencia que elijan, mayor será la cobertura. Así, ustedes deciden cuánto quieren que contemos de su historia.',
     ],
   },
 } as const;
@@ -164,7 +164,7 @@ export const etapas: Etapa[] = [
   { nombre: 'Ceremonia civil', descripcion: 'El acto legal que sella su compromiso ante la ley y sus testigos.' },
   { nombre: 'Ceremonia religiosa', descripcion: 'Donde el amor se consagra frente a su fe y las personas que más aman.' },
   { nombre: 'Retrato de esposos', descripcion: 'Luego de la ceremonia, un momento solo para ustedes y su historia.' },
-  { nombre: 'Recepción', descripcion: 'El primer encuentro con tus invitados, brindis y abrazos inolvidables.' },
+  { nombre: 'Recepción', descripcion: 'El primer encuentro con sus invitados, brindis y abrazos inolvidables.' },
   { nombre: 'Instantes compartidos', descripcion: 'El encuentro con quienes acompañan su historia. Risas, abrazos, un dulce ritual y detalles que se viven juntos.' },
   { nombre: 'Fiesta', descripcion: 'La celebración viva, espontánea y auténtica. Baile, risas y energía.' },
 ];
@@ -217,7 +217,7 @@ export const experiencias: Experiencia[] = [
     nombre: 'Nuestra Historia',
     lema: 'Para parejas que buscan contar su historia',
     descripcion:
-      'Pensado para quienes desean capturar lo esencial de su boda sin dejar de lado los detalles importantes. Un equilibrio entre lo íntimo y lo memorable, con la libertad de enfocarte en los momentos que más te representan.',
+      'Pensado para quienes desean capturar lo esencial de su boda sin dejar de lado los detalles importantes. Un equilibrio entre lo íntimo y lo memorable, con la libertad de enfocarse en los momentos que más los representan.',
     cobertura: 'Eligen 6 etapas',
     etapas: 6,
     incluyeDron: false,
@@ -263,6 +263,8 @@ export interface Sesion {
   incluye: string[];
   precio: number | null; // null = se cotiza según el proyecto
   fotos: Foto[];
+  /** Fotos en formato de cine (16:9): fotogramas de video, se muestran sin recortar. */
+  fotosCine?: boolean;
 }
 
 export const sesiones: Sesion[] = [
@@ -273,15 +275,15 @@ export const sesiones: Sesion[] = [
     descripcion:
       'Una pedida de mano en secreto: capturamos la sorpresa, la emoción y cada instante de ese momento especial.',
     incluye: [
-      '70 fotos editadas (color + Photoshop)',
-      'Video de máximo 2 minutos',
-      'Asesoría de outfit',
+      '70 fotos editadas y retocadas',
+      'Video de hasta 2 minutos',
+      'Asesoría de vestuario',
       'Galería digital',
       'Recomendaciones de escenarios',
       '2 horas de sesión',
     ],
     precio: 800,
-    fotos: [fotos.engPedida, fotos.engPaseo, fotos.engEncuentro],
+    fotos: [fotos.engPedida, fotos.engAnillo, fotos.engPaseo],
   },
   {
     slug: 'preboda',
@@ -290,8 +292,8 @@ export const sesiones: Sesion[] = [
     descripcion:
       'Más que una sesión, la preboda es una pausa para conectar, reír y guardar recuerdos de esta etapa tan especial antes del «sí, acepto».',
     incluye: [
-      '60 fotos editadas (color + Photoshop)',
-      'Asesoría de outfit',
+      '60 fotos editadas y retocadas',
+      'Asesoría de vestuario',
       'Galería digital',
       'Recomendaciones de escenarios',
       '2 horas de sesión',
@@ -306,9 +308,9 @@ export const sesiones: Sesion[] = [
     descripcion:
       'Más que un video, es un recuerdo cinematográfico: una pieza que captura la esencia de su amor y la emoción de lo que están a punto de vivir juntos.',
     incluye: [
-      'Video «Save the Date»',
+      'Video Save the Date',
       'Tomas aéreas',
-      'Asesoría de outfits',
+      'Asesoría de vestuario',
       'Galería digital',
       'Recomendaciones de escenarios',
       '2 horas de grabación',
@@ -332,7 +334,8 @@ export const sesiones: Sesion[] = [
       'Tomas aéreas',
     ],
     precio: null,
-    fotos: [fotos.destinoVolcan, fotos.destinoCabana, fotos.destinoCallejon],
+    fotos: [fotos.huancayaCabana, fotos.huancayaVentana, fotos.huancayaAbrazo],
+    fotosCine: true,
   },
 ];
 
@@ -351,7 +354,7 @@ export const adicionales = [
   {
     id: 'etapa',
     nombre: 'Etapa adicional',
-    detalle: 'Si desean capturar más momentos de su boda, pueden sumar etapas a su paquete.',
+    detalle: 'Si desean capturar más momentos de su boda, pueden sumar etapas a su experiencia.',
     precio: 400,
     unidad: 'por etapa',
   },
@@ -431,7 +434,7 @@ export const condiciones = [
 
 export const proceso = [
   { titulo: 'Conversemos', texto: 'Un primer encuentro para escuchar sus ideas y sueños, y resolver sus dudas.' },
-  { titulo: 'Elijan su paquete', texto: 'Les ayudamos a elegir la cobertura que mejor se adapte a su boda.' },
+  { titulo: 'Elijan su experiencia', texto: 'Les ayudamos a elegir la experiencia que mejor se adapte a su boda.' },
   { titulo: 'Preboda', texto: 'Creamos juntos una sesión previa que captura su esencia como pareja antes del gran día.' },
   { titulo: 'Reuniones virtuales', texto: 'Nos mantenemos en contacto para pulir cada detalle antes de la boda.' },
   { titulo: 'Cobertura de boda', texto: 'Estaremos presentes capturando cada instante con discreción y sensibilidad.' },

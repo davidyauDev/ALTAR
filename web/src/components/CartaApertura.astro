@@ -1,0 +1,211 @@
+---
+// Apertura en estilo carta (como Proceso): foto a un lado y hoja marfil con membrete al otro.
+// La página pone el fondo oscuro (FondoGrano) y la sección; este componente es solo el pliego.
+//   <slot />            → saludo, título y párrafos de la hoja
+//   <slot name="final"> → lo que va al pie de la hoja (un enlace, un índice…)
+import Foto from './Foto.astro';
+import type { Foto as TFoto } from '../data/fotos';
+
+interface Props {
+  foto: TFoto;
+  /** Pie de la foto, tras «ALTAR /». */
+  pie: string;
+  /** Texto vertical en el borde de la hoja. */
+  lomo: string;
+  /** Línea del membrete, junto a la marca. */
+  membrete: string;
+  /** Encuadre de la foto (object-position), si la persona no está al centro. */
+  encuadre?: string;
+  /** Carga la foto de inmediato (apertura de página). En una sección más abajo, false. */
+  prioridad?: boolean;
+}
+
+const { foto, pie, lomo, membrete, encuadre, prioridad = true } = Astro.props;
+---
+
+<article class="hoja-doble">
+  <div class="hoja-doble__foto" style={encuadre ? `--encuadre: ${encuadre}` : undefined}>
+    <Foto foto={foto} prioridad={prioridad} sizes="(min-width: 52rem) 50vw, 100vw" anchos={[600, 900, 1200]} />
+    <p class="hoja-doble__pie">ALTAR <span>/</span> <em>{pie}</em></p>
+  </div>
+
+  <div class="hoja">
+    <p class="hoja__lomo" aria-hidden="true">{lomo}</p>
+    <header class="membrete">
+      <span class="membrete__marca">ALTAR</span>
+      <span class="membrete__linea">{membrete}</span>
+    </header>
+
+    <div class="hoja__texto">
+      <slot />
+    </div>
+
+    <div class="hoja__final">
+      <slot name="final" />
+    </div>
+  </div>
+</article>
+
+<style>
+  .hoja-doble {
+    display: grid;
+    background: var(--marfil);
+    color: var(--carbon);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.25),
+      0 40px 90px -20px rgb(0 0 0 / 0.65);
+  }
+
+  .hoja-doble__foto {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--carbon);
+  }
+
+  .hoja-doble__foto :global(img) {
+    object-position: var(--encuadre, 50% 50%);
+  }
+
+  .hoja-doble__foto::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 30%;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent);
+    pointer-events: none;
+  }
+
+  .hoja-doble__pie {
+    position: absolute;
+    left: clamp(1rem, 2.5vw, 1.75rem);
+    bottom: clamp(0.9rem, 2vw, 1.4rem);
+    z-index: 1;
+    margin: 0;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: rgb(243 242 237 / 0.88);
+  }
+
+  .hoja-doble__pie span {
+    margin-inline: 0.35rem;
+    opacity: 0.6;
+  }
+
+  .hoja {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 4vw, 2.75rem);
+    padding: clamp(2rem, 5vw, 3.75rem) clamp(3.25rem, 6vw, 4.75rem) clamp(2.5rem, 5vw, 3.75rem) clamp(1.5rem, 4.5vw, 3.75rem);
+    background: var(--marfil);
+  }
+
+  .hoja__lomo {
+    position: absolute;
+    top: clamp(1.5rem, 3.5vw, 2.5rem);
+    right: clamp(1rem, 2.2vw, 1.6rem);
+    margin: 0;
+    writing-mode: vertical-rl;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+  }
+
+  .membrete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgb(55 50 44 / 0.18);
+  }
+
+  .membrete__marca {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    letter-spacing: 0.42em;
+    color: var(--negro);
+  }
+
+  .membrete__linea {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--marron);
+  }
+
+  .hoja__texto {
+    max-width: 32rem;
+  }
+
+  /* El contenido llega por <slot>: se le da estilo con :global dentro de la hoja */
+  .hoja__texto :global(.saludo) {
+    margin: 0 0 1rem;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--marron);
+  }
+
+  .hoja__texto :global(:is(h1, h2)) {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.1rem);
+    line-height: 1.05;
+    color: var(--negro);
+  }
+
+  .hoja__texto :global(p:not(.saludo)) {
+    max-width: 38ch;
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--carbon);
+  }
+
+  .hoja__final {
+    margin-top: auto;
+  }
+
+  .hoja__final:empty {
+    display: none;
+  }
+
+  /* Enlace «Seguir leyendo ↓» al pie de la hoja */
+  .hoja__final :global(.hoja__seguir) {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid var(--marron);
+    color: var(--carbon);
+  }
+
+  .hoja__final :global(.hoja__seguir:hover) {
+    color: var(--marron);
+  }
+
+  @media (min-width: 52rem) {
+    .hoja-doble {
+      grid-template-columns: 1.05fr 1fr;
+      min-height: clamp(34rem, 52vw, 44rem);
+    }
+
+    .hoja-doble__foto {
+      aspect-ratio: auto;
+    }
+
+    /* La altura la marca la hoja, no la foto vertical */
+    .hoja-doble__foto :global(.foto) {
+      position: absolute;
+      inset: 0;
+    }
+  }
+</style>
