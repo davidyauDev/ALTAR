@@ -40,6 +40,8 @@ import destinoBosque from '../assets/fotos/destino-bosque.jpg';
 import destinoCallejon from '../assets/fotos/destino-callejon.jpg';
 import destinoEscalinata from '../assets/fotos/destino-escalinata.jpg';
 import destinoCabana from '../assets/fotos/destino-cabana.jpg';
+// Mosaico de 32 parejas de la galería (generado con originales/mosaico.py).
+import mosaicoParejas from '../assets/fotos/mosaico-parejas.jpg';
 
 export interface Foto {
   src: ImageMetadata;
@@ -86,6 +88,7 @@ export const fotos = {
   destinoCallejon: f(destinoCallejon, 'Pareja en un callejón de muros blancos con faroles y macetas'),
   destinoEscalinata: f(destinoEscalinata, 'Pareja sentada en una escalinata de piedra junto a una reja'),
   destinoCabana: f(destinoCabana, 'Cabaña con la luz encendida en medio de un bosque frondoso'),
+  mosaicoParejas: f(mosaicoParejas, 'Mosaico de pequeñas fotos de muchas parejas distintas fotografiadas por ALTAR'),
 } satisfies Record<string, Foto>;
 
 // Agrupación según la página del brochure donde aparece cada foto.

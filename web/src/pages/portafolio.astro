@@ -5,7 +5,7 @@ import HistoriaRevista from '../components/HistoriaRevista.astro';
 import Pendiente from '../components/Pendiente.astro';
 import PeliculaInstagram from '../components/PeliculaInstagram.astro';
 import { peliculas, urlInstagram } from '../data/altar';
-import { galeriaAntesDelSi, galeriaBodas } from '../data/fotos';
+import { fotos, galeriaAntesDelSi, galeriaBodas } from '../data/fotos';
 
 const tamGaleria = '(min-width: 70rem) 400px, (min-width: 40rem) 50vw, 100vw';
 
@@ -24,9 +24,16 @@ const num = (id: string) => String(indice.findIndex((s) => s.id === id) + 1).pad
   descripcion="Fotografía y cine de bodas de ALTAR: la boda completa de Sheyla & José, una selección de bodas, Save the Date en video y sesiones antes del sí."
   actual="portafolio"
 >
-  <section class="seccion apertura" aria-labelledby="titulo-pagina">
+  <!-- Apertura como carta: una hoja sobre el mosaico de nuestras parejas -->
+  <section class="apertura-carta" aria-labelledby="titulo-pagina">
+    <div class="apertura-carta__fondo" aria-hidden="true">
+      <Foto foto={fotos.mosaicoParejas} sizes="100vw" anchos={[800, 1200, 1600, 2000]} prioridad decorativa />
+      <span class="apertura-carta__grano"></span>
+    </div>
+
     <div class="contenedor">
-      <div class="cabecera-seccion">
+      <div class="hoja-apertura">
+        <p class="hoja-apertura__lomo" aria-hidden="true">Nuestras parejas</p>
         <span class="antetitulo">Portafolio</span>
         <h1 id="titulo-pagina">Historias reales</h1>
         <p>
@@ -35,6 +42,11 @@ const num = (id: string) => String(indice.findIndex((s) => s.id === id) + 1).pad
           recuerdos auténticos que podrán volver a sentir una y otra vez.
         </p>
       </div>
+    </div>
+  </section>
+
+  <section class="seccion apertura" aria-label="Índice del portafolio">
+    <div class="contenedor">
       <nav aria-label="Secciones del portafolio">
         <ol class="indice-portafolio">
           {
@@ -150,7 +162,73 @@ const num = (id: string) => String(indice.findIndex((s) => s.id === id) + 1).pad
 
 <style>
   /* ------------------------------------------------------------- Apertura */
+  /* La carta: hoja marfil sobre el mosaico de parejas en blanco y negro, como en Proceso */
+  .apertura-carta {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: clamp(4rem, 11vw, 8.5rem);
+    background: var(--negro);
+  }
+
+  .apertura-carta__fondo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .apertura-carta__fondo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05) brightness(0.85);
+    opacity: 0.55;
+  }
+
+  .apertura-carta__grano {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+  }
+
+  .hoja-apertura {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    max-width: 44rem;
+    padding: clamp(2rem, 5vw, 3.75rem) clamp(3.25rem, 6vw, 4.75rem) clamp(2.25rem, 5vw, 3.75rem) clamp(1.5rem, 4.5vw, 3.75rem);
+    background: var(--marfil);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.25),
+      0 40px 90px -20px rgb(0 0 0 / 0.65);
+  }
+
+  .hoja-apertura h1 {
+    margin: 0;
+  }
+
+  .hoja-apertura p {
+    max-width: 58ch;
+    margin: 0;
+    color: var(--texto-suave);
+  }
+
+  .hoja-apertura .hoja-apertura__lomo {
+    position: absolute;
+    top: clamp(1.5rem, 3.5vw, 2.5rem);
+    right: clamp(1rem, 2.2vw, 1.6rem);
+    writing-mode: vertical-rl;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+    color: var(--carbon);
+  }
+
   .apertura {
+    padding-top: clamp(2.5rem, 5vw, 3.5rem);
     padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
   }
 
